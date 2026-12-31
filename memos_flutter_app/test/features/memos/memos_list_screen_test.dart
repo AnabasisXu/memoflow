@@ -119,8 +119,9 @@ void main() {
     'android main list supports arrow selection and Enter action menu',
     (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(430, 900);
+      try {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(430, 900);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
@@ -158,10 +159,13 @@ void main() {
         isFalse,
       );
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pump(const Duration(milliseconds: 250));
-      await tester.pump();
-      expect(find.byKey(memoCardActionPopoverKey), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump(const Duration(milliseconds: 250));
+        await tester.pump();
+        expect(find.byKey(memoCardActionPopoverKey), findsOneWidget);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     },
   );
 
