@@ -348,6 +348,9 @@ class MemoCardActionPopover extends StatefulWidget {
 }
 
 class _MemoCardActionPopoverState extends State<MemoCardActionPopover> {
+  final FocusNode _focusNode = FocusNode(
+    debugLabel: 'MemoCardActionPopover',
+  );
   MemoCardAction? _focusedAction;
 
   @override
@@ -356,6 +359,17 @@ class _MemoCardActionPopoverState extends State<MemoCardActionPopover> {
     _focusedAction = widget.actions.isEmpty
         ? null
         : widget.actions.first.action;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _focusNode.requestFocus();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
   }
 
   void _moveFocus(int delta) {
@@ -422,6 +436,7 @@ class _MemoCardActionPopoverState extends State<MemoCardActionPopover> {
         : const Color(0xFFE9DAD6);
 
     return Focus(
+      focusNode: _focusNode,
       autofocus: true,
       onKeyEvent: _handleKeyEvent,
       child: Material(
