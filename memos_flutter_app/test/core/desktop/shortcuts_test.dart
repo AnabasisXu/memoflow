@@ -297,6 +297,63 @@ void main() {
       isFalse,
     );
   });
+
+  test('quick record defaults to Ctrl+N and back defaults to Esc', () {
+    final quickRecord =
+        desktopShortcutDefaultBindings[DesktopShortcutAction.quickRecord]!;
+    expect(quickRecord.primary, isTrue);
+    expect(quickRecord.shift, isFalse);
+    expect(quickRecord.alt, isFalse);
+    expect(quickRecord.logicalKey, LogicalKeyboardKey.keyN);
+
+    final back = desktopShortcutDefaultBindings[DesktopShortcutAction.back]!;
+    expect(back.primary, isFalse);
+    expect(back.shift, isFalse);
+    expect(back.alt, isFalse);
+    expect(back.logicalKey, LogicalKeyboardKey.escape);
+    expect(
+      desktopShortcutActionAllowsPlainBinding(
+        DesktopShortcutAction.back,
+        LogicalKeyboardKey.escape,
+      ),
+      isTrue,
+    );
+  });
+
+  test('legacy Ctrl+Shift+N override migrates to the new Ctrl+N default', () {
+    final legacyQuickRecord = DesktopShortcutBinding(
+      keyId: LogicalKeyboardKey.keyN.keyId,
+      primary: true,
+      shift: true,
+      alt: false,
+    );
+    final resolved = normalizeDesktopShortcutBindings(
+      <DesktopShortcutAction, DesktopShortcutBinding>{
+        DesktopShortcutAction.quickRecord: legacyQuickRecord,
+      },
+    );
+
+    expect(
+      resolved[DesktopShortcutAction.quickRecord],
+      desktopShortcutDefaultBindings[DesktopShortcutAction.quickRecord],
+    );
+  });
+
+  test('custom quick record override is preserved', () {
+    final custom = DesktopShortcutBinding(
+      keyId: LogicalKeyboardKey.keyM.keyId,
+      primary: true,
+      shift: false,
+      alt: true,
+    );
+    final resolved = normalizeDesktopShortcutBindings(
+      <DesktopShortcutAction, DesktopShortcutBinding>{
+        DesktopShortcutAction.quickRecord: custom,
+      },
+    );
+
+    expect(resolved[DesktopShortcutAction.quickRecord], custom);
+  });
 }
 
 KeyDownEvent _keyDown(LogicalKeyboardKey key) {
