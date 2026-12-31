@@ -48,16 +48,6 @@ jobs:
         working-directory: memos_flutter_app
         run: flutter pub get
 
-      - name: Analyze (diagnostic)
-        working-directory: memos_flutter_app
-        continue-on-error: true
-        run: flutter analyze
-
-      - name: Test (diagnostic)
-        working-directory: memos_flutter_app
-        continue-on-error: true
-        run: flutter test --no-pub
-
       - name: Decode keystore
         working-directory: memos_flutter_app/android
         env:

@@ -7,9 +7,6 @@ on:
         description: "Run targeted tests only"
         type: boolean
         default: false
-  push:
-    branches:
-      - wip/android-shortcuts-arm64
 
 concurrency:
   group: memoflow-wip-check-${{ github.ref }}
