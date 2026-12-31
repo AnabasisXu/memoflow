@@ -153,13 +153,20 @@ void main() {
   });
 
   group('Startup update announcement channel policy', () {
-    test('keeps startup config fetches enabled for Android Play channel', () {
+    test('disables startup config fetches for the self-use fork', () {
       expect(
         shouldFetchStartupUpdateAnnouncements(
           channel: AppChannel.play,
           targetPlatform: TargetPlatform.android,
         ),
-        isTrue,
+        isFalse,
+      );
+      expect(
+        shouldFetchStartupUpdateAnnouncements(
+          channel: AppChannel.full,
+          targetPlatform: TargetPlatform.android,
+        ),
+        isFalse,
       );
     });
 

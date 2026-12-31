@@ -16,7 +16,9 @@ bool shouldFetchStartupUpdateAnnouncements({
   required TargetPlatform targetPlatform,
   bool isWeb = false,
 }) {
-  return true;
+  // 自用 fork：启动时不再请求上游 update config，避免弹出上游版本更新提醒。
+  // 手动入口（设置 → 关于 → 更新日志）仍按需请求。
+  return false;
 }
 
 bool shouldShowStartupUpdatePromptForCurrentBuild() {
