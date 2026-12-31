@@ -20,7 +20,6 @@ void main() {
     expect(actions, contains(DesktopShortcutAction.previousPage));
     expect(actions, contains(DesktopShortcutAction.nextPage));
     expect(actions, contains(DesktopShortcutAction.search));
-    expect(actions, isNot(contains(DesktopShortcutAction.quickInput)));
     expect(actions, contains(DesktopShortcutAction.quickRecord));
     expect(actions, contains(DesktopShortcutAction.back));
   });

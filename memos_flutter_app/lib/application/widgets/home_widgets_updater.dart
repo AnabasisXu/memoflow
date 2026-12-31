@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_localization.dart';
 import '../../core/theme_colors.dart';
 import '../../data/db/app_database.dart';
-import '../../data/models/app_preferences.dart';
 import '../../data/models/device_preferences.dart';
 import '../../data/models/resolved_app_settings.dart';
 import '../../state/memos/app_bootstrap_adapter_provider.dart';

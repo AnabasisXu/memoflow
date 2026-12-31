@@ -70,7 +70,6 @@ import 'package:memos_flutter_app/state/memos/desktop_memo_preview_session.dart'
 import 'package:memos_flutter_app/state/memos/desktop_home_pane_state.dart';
 import 'package:memos_flutter_app/state/memos/memo_composer_state.dart';
 import 'package:memos_flutter_app/state/memos/memos_providers.dart';
-import 'package:memos_flutter_app/state/memos/stats_providers.dart';
 import 'package:memos_flutter_app/state/memos/sync_queue_provider.dart';
 import 'package:memos_flutter_app/state/settings/location_settings_provider.dart';
 import 'package:memos_flutter_app/state/settings/memo_template_settings_provider.dart';

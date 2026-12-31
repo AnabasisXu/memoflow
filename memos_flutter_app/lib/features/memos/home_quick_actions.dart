@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/memoflow_palette.dart';
 import '../../data/models/app_preferences.dart';
 import '../../i18n/strings.g.dart';
 
