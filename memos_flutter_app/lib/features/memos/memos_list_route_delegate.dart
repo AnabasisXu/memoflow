@@ -805,10 +805,6 @@ class MemosListRouteDelegate extends ChangeNotifier {
 
   Future<void> openSettings() async {
     final context = _context;
-    if (!isDesktopShortcutTargetPlatform()) {
-      await _openSettingsFallback(context);
-      return;
-    }
     final result = await _desktopAdapter.openSettingsWindow(
       feedbackContext: context,
     );

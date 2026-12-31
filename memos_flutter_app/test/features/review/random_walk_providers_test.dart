@@ -1,17 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:memos_flutter_app/core/storage_read.dart';
 import 'package:memos_flutter_app/data/api/memos_api.dart';
-import 'package:memos_flutter_app/data/models/device_preferences.dart';
 import 'package:memos_flutter_app/data/models/instance_profile.dart';
 import 'package:memos_flutter_app/features/review/random_walk_models.dart';
 import 'package:memos_flutter_app/features/review/random_walk_providers.dart';
-import 'package:memos_flutter_app/state/settings/device_preferences_provider.dart';
-import 'package:memos_flutter_app/state/settings/preferences_migration_service.dart';
 import 'package:memos_flutter_app/state/tags/tag_color_lookup.dart';
 
 void main() {
@@ -83,23 +77,4 @@ void main() {
 
 }
 
-class _MemoryDevicePreferencesRepository extends DevicePreferencesRepository {
-  _MemoryDevicePreferencesRepository(this._prefs)
-    : super(PreferencesMigrationService(const FlutterSecureStorage()));
-
-  DevicePreferences _prefs;
-
-  @override
-  Future<StorageReadResult<DevicePreferences>> readWithStatus() async {
-    return StorageReadResult.success(_prefs);
-  }
-
-  @override
-  Future<DevicePreferences> read() async => _prefs;
-
-  @override
-  Future<void> write(DevicePreferences prefs) async {
-    _prefs = prefs;
-  }
-}
 

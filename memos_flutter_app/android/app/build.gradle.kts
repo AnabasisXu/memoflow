@@ -65,6 +65,17 @@ android {
         }
     }
 
+    packaging {
+        jniLibs {
+            excludes += listOf(
+                "lib/armeabi/**",
+                "lib/armeabi-v7a/**",
+                "lib/x86/**",
+                "lib/x86_64/**"
+            )
+        }
+    }
+
     productFlavors {
         create("play") {
             dimension = "channel"

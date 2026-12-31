@@ -539,7 +539,7 @@ void main() {
       final dialogFinder = find.byType(AlertDialog);
       expect(
         find.descendant(of: dialogFinder, matching: find.text('AI Summary')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         find.descendant(of: dialogFinder, matching: find.text('Collections')),
@@ -549,18 +549,18 @@ void main() {
         find.descendant(of: dialogFinder, matching: find.text('Random Review')),
         findsOneWidget,
       );
+      expect(
+        find.descendant(of: dialogFinder, matching: find.text('Attachments')),
+        findsOneWidget,
+      );
 
       await tester.tap(
-        find.descendant(of: dialogFinder, matching: find.text('AI Summary')),
+        find.descendant(of: dialogFinder, matching: find.text('Collections')),
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(AlertDialog), findsOneWidget);
-
-      await tester.tap(find.text('Attachments'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Attachments'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Collections'), findsWidgets);
     },
   );
 
