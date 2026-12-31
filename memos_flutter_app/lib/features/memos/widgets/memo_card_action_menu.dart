@@ -348,9 +348,6 @@ class MemoCardActionPopover extends StatefulWidget {
 }
 
 class _MemoCardActionPopoverState extends State<MemoCardActionPopover> {
-  final FocusNode _focusNode = FocusNode(
-    debugLabel: 'MemoCardActionPopover',
-  );
   MemoCardAction? _focusedAction;
 
   @override
@@ -359,16 +356,12 @@ class _MemoCardActionPopoverState extends State<MemoCardActionPopover> {
     _focusedAction = widget.actions.isEmpty
         ? null
         : widget.actions.first.action;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _focusNode.requestFocus();
-      }
-    });
+    HardwareKeyboard.instance.addHandler(_handleKeyEvent);
   }
 
   @override
   void dispose() {
-    _focusNode.dispose();
+    HardwareKeyboard.instance.removeHandler(_handleKeyEvent);
     super.dispose();
   }
 
@@ -383,18 +376,18 @@ class _MemoCardActionPopoverState extends State<MemoCardActionPopover> {
     setState(() => _focusedAction = widget.actions[nextIndex].action);
   }
 
-  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+  bool _handleKeyEvent(KeyEvent event) {
+    if (event is! KeyDownEvent) return false;
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.arrowDown ||
         key == LogicalKeyboardKey.arrowRight) {
       _moveFocus(1);
-      return KeyEventResult.handled;
+      return true;
     }
     if (key == LogicalKeyboardKey.arrowUp ||
         key == LogicalKeyboardKey.arrowLeft) {
       _moveFocus(-1);
-      return KeyEventResult.handled;
+      return true;
     }
     if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter) {
@@ -402,13 +395,13 @@ class _MemoCardActionPopoverState extends State<MemoCardActionPopover> {
       if (focused != null) {
         widget.onSelected(focused);
       }
-      return KeyEventResult.handled;
+      return true;
     }
     if (key == LogicalKeyboardKey.escape) {
       Navigator.of(context).maybePop();
-      return KeyEventResult.handled;
+      return true;
     }
-    return KeyEventResult.ignored;
+    return false;
   }
 
   @override
@@ -435,11 +428,7 @@ class _MemoCardActionPopoverState extends State<MemoCardActionPopover> {
         ? Colors.white.withValues(alpha: 0.08)
         : const Color(0xFFE9DAD6);
 
-    return Focus(
-      focusNode: _focusNode,
-      autofocus: true,
-      onKeyEvent: _handleKeyEvent,
-      child: Material(
+    return Material(
         color: Colors.transparent,
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -504,7 +493,6 @@ class _MemoCardActionPopoverState extends State<MemoCardActionPopover> {
             ),
           ),
         ),
-      ),
     );
   }
 }
