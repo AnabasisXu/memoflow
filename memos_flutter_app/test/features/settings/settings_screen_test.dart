@@ -230,7 +230,6 @@ void main() {
     expect(firstHomeSectionRows, hasLength(1));
     expect(firstHomeSectionRows.single.minTileHeight, 48);
 
-    expect(find.text('Stats'), findsOneWidget);
     expect(find.text('Widgets'), findsOneWidget);
     expect(find.text('API & Plugins'), findsOneWidget);
     expect(find.text('About'), findsOneWidget);

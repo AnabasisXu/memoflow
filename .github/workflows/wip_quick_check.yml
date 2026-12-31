@@ -2,6 +2,11 @@ name: WIP Quick Check
 
 on:
   workflow_dispatch:
+    inputs:
+      targeted:
+        description: "Run targeted tests only"
+        type: boolean
+        default: false
   push:
     branches:
       - wip/android-shortcuts-arm64
@@ -43,4 +48,4 @@ jobs:
 
       - name: Run analyze and tests
         working-directory: memos_flutter_app
-        run: bash tool/test_all.sh
+        run: bash tool/test_all.sh ${{ inputs.targeted && '--targeted' || '' }}

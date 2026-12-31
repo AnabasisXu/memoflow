@@ -66,6 +66,7 @@ if [ "$run_tests" -eq 1 ]; then
       test/core/desktop/back_shortcut_listener_test.dart
       test/features/settings/desktop_shortcuts_overview_screen_test.dart
       test/features/settings/desktop_shortcuts_settings_screen_test.dart
+      test/features/settings/settings_screen_test.dart
       test/features/memos/widgets/memo_card_action_keyboard_nav_test.dart
       test/features/memos/memos_list_desktop_shortcut_delegate_test.dart
       test/features/home/home_quick_action_navigation_test.dart
@@ -79,7 +80,7 @@ if [ "$run_tests" -eq 1 ]; then
       summary=$(printf '%s\n' "$out" | grep -E 'All tests passed|^[0-9]+ tests passed' | tail -1)
       record test 0 "${summary:-passed} ($(( $(date +%s) - t0 ))s)"
     else
-      printf '%s\n' "$out" | grep -E '\[E\]|Expected:|Actual:|Which:|Some tests failed|^[0-9]{2}:[0-9]{2} \+[0-9]+ -[0-9]+' | tail -140 >&2
+      printf '%s\n' "$out" | grep -E '❌|Test failed\.|Compilation failed|\[E\]|Expected:|Actual:|Which:|Some tests failed|^[0-9]{2}:[0-9]{2} \+[0-9]+ -[0-9]+' | tail -160 >&2
       printf '%s\n' "$out" | tail -10 >&2
       record test 1 "tests failed ($(( $(date +%s) - t0 ))s)"
     fi
