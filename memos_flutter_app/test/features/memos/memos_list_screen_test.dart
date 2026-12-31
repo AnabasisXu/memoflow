@@ -116,6 +116,61 @@ void main() {
   });
 
   testWidgets(
+    'android main list supports arrow selection and Enter action menu',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(430, 900);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final memosController = StreamController<List<LocalMemo>>.broadcast();
+      addTearDown(memosController.close);
+
+      await tester.pumpWidget(
+        _buildHarness(
+          memosStream: memosController.stream,
+          screenSize: const Size(430, 900),
+          showDrawer: true,
+        ),
+      );
+      memosController.add(<LocalMemo>[
+        _buildMemo(uid: 'memo-1', content: 'First keyboard memo'),
+        _buildMemo(uid: 'memo-2', content: 'Second keyboard memo'),
+      ]);
+      await _pumpScreenFrames(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await _pumpScreenFrames(tester);
+      expect(
+        tester.widget<MemoListCard>(find.byType(MemoListCard).at(0)).selected,
+        isTrue,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await _pumpScreenFrames(tester);
+      expect(
+        tester.widget<MemoListCard>(find.byType(MemoListCard).at(1)).selected,
+        isTrue,
+      );
+      expect(
+        tester.widget<MemoListCard>(find.byType(MemoListCard).at(0)).selected,
+        isFalse,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump();
+      expect(find.byKey(memoCardActionPopoverKey), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump();
+      expect(find.byKey(memoCardActionPopoverKey), findsNothing);
+    },
+  );
+
+  testWidgets(
     'screen stays stable across memo stream append, mutate, and rebuild updates',
     (tester) async {
       final memosController = StreamController<List<LocalMemo>>.broadcast();

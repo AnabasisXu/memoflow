@@ -68,6 +68,7 @@ if [ "$run_tests" -eq 1 ]; then
       test/features/settings/desktop_shortcuts_settings_screen_test.dart
       test/features/settings/settings_screen_test.dart
       test/features/memos/widgets/memo_card_action_keyboard_nav_test.dart
+      test/features/memos/memos_list_screen_test.dart
       test/features/memos/memos_list_desktop_shortcut_delegate_test.dart
       test/features/home/home_quick_action_navigation_test.dart
     )
