@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:sqflite/sqflite.dart';
 
 import '../../core/tag_colors.dart';

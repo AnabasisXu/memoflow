@@ -372,7 +372,6 @@ void main() {
       'lib/features/memos/recycle_bin_screen.dart:shouldUseDesktopSidePaneLayout(',
       'lib/features/notifications/notifications_screen.dart:shouldUseDesktopSidePaneLayout(',
       'lib/features/resources/resources_screen.dart:shouldUseDesktopSidePaneLayout(',
-      'lib/features/review/ai_summary_screen.dart:shouldUseDesktopSidePaneLayout(',
       'lib/features/review/daily_review_screen.dart:shouldUseDesktopSidePaneLayout(',
       'lib/features/settings/settings_screen.dart:shouldUseDesktopSidePaneLayout(',
       'lib/features/tags/tags_screen.dart:shouldUseDesktopSidePaneLayout(',

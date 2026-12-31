@@ -32,7 +32,6 @@ void main() {
       'lib/features/memos/draft_box_navigation_screen.dart',
       'lib/features/memos/recycle_bin_screen.dart',
       'lib/features/resources/resources_screen.dart',
-      'lib/features/review/ai_summary_screen.dart',
       'lib/features/review/daily_review_screen.dart',
       'lib/features/settings/settings_screen.dart',
       'lib/features/tags/tags_screen.dart',

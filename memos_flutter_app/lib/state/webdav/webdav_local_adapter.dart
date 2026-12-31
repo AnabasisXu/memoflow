@@ -38,7 +38,6 @@ class RiverpodWebDavSyncLocalAdapter implements WebDavSyncLocalAdapter {
   @override
   Future<WebDavSyncLocalSnapshot> readSnapshot() async {
     final resolvedSettings = _container.read(resolvedAppSettingsProvider);
-    final devicePrefs = _container.read(devicePreferencesProvider);
     final reminder = _container.read(reminderSettingsProvider);
     final imageBed = _container.read(imageBedSettingsProvider);
     final imageCompression = _container.read(imageCompressionSettingsProvider);

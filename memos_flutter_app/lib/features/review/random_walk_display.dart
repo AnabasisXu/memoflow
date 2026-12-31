@@ -36,3 +36,14 @@ String resolveDayPeriod(DateTime dt, BuildContext context) {
   return context.t.strings.legacy.msg_random_walk_day_period_night;
 }
 
+String normalizeCreatorFallback(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return '';
+  if (trimmed.contains('/')) {
+    final parts = trimmed.split('/');
+    final last = parts.isEmpty ? trimmed : parts.last.trim();
+    if (last.isNotEmpty) return last;
+  }
+  return trimmed;
+}
+

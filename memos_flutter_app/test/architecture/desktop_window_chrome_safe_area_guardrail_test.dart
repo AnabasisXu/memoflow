@@ -484,15 +484,7 @@ void main() {
         if (entity is! File || !entity.path.endsWith('.dart')) continue;
         final source = await entity.readAsString();
         if (source.contains('features/settings/shortcut_editor_screen.dart') ||
-            source.contains(
-              'features/settings/ai_service_wizard_screen.dart',
-            ) ||
-            source.contains(
-              'features/settings/ai_service_detail_screen.dart',
-            ) ||
-            source.contains('openShortcutEditor(') ||
-            source.contains('openAiServiceWizard(') ||
-            source.contains('openAiServiceDetail(')) {
+            source.contains('openShortcutEditor(')) {
           lowerLayerViolations.add(entity.path);
         }
       }

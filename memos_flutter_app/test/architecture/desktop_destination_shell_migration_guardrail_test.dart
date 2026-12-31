@@ -9,7 +9,6 @@ void main() {
       const migratedPages = <String>[
         'lib/features/review/daily_review_screen.dart',
         'lib/features/explore/explore_screen.dart',
-        'lib/features/review/ai_summary_screen.dart',
         'lib/features/tags/tags_screen.dart',
         'lib/features/resources/resources_screen.dart',
         'lib/features/notifications/notifications_screen.dart',

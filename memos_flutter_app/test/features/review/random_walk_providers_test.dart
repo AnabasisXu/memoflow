@@ -6,8 +6,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memos_flutter_app/core/storage_read.dart';
 import 'package:memos_flutter_app/data/api/memos_api.dart';
-import 'package:memos_flutter_app/data/db/app_database.dart';
-import 'package:memos_flutter_app/data/models/app_preferences.dart';
 import 'package:memos_flutter_app/data/models/device_preferences.dart';
 import 'package:memos_flutter_app/data/models/instance_profile.dart';
 import 'package:memos_flutter_app/features/review/random_walk_models.dart';
@@ -105,22 +103,3 @@ class _MemoryDevicePreferencesRepository extends DevicePreferencesRepository {
   }
 }
 
-class _TestDevicePreferencesController extends DevicePreferencesController {
-  _TestDevicePreferencesController(Ref ref, this._repository)
-    : super(
-        ref,
-        _repository,
-        onLoaded: () {
-          ref.read(devicePreferencesLoadedProvider.notifier).state = true;
-        },
-      ) {
-    state = _repository._prefs;
-  }
-
-  final _MemoryDevicePreferencesRepository _repository;
-
-  @override
-  Future<void> reloadFromStorage() async {
-    state = _repository._prefs;
-  }
-}

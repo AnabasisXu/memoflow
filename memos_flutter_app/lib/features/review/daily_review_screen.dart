@@ -1336,9 +1336,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
     final tagStats =
         ref.watch(tagStatsProvider).valueOrNull ?? const <TagStat>[];
     final tagColors = ref.watch(tagColorLookupProvider);
-    final selectedTags = _sourceSupportsTagFilter
-        ? _sortTags(_selectedTags, tagStats, tagColors)
-        : const <String>[];
+    final selectedTags = _sortTags(_selectedTags, tagStats, tagColors);
     final account = ref.watch(appSessionProvider).valueOrNull?.currentAccount;
     final currentUser = account?.user;
     final localLibrary = ref.watch(currentLocalLibraryProvider);

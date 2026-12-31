@@ -560,7 +560,6 @@ class MemosListScreenBody extends StatelessWidget {
       context,
       AppMotion.medium,
     );
-    final query = data.viewState.query;
     final statusChild =
         data.showBlankSearchWaiting || data.viewState.query.showSearchLanding
         ? null
@@ -1277,45 +1276,4 @@ class MemosListScreenBody extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusCard(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String message,
-    required Widget action,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 116, left: 24, right: 24),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 34, color: colorScheme.primary),
-              const SizedBox(height: 14),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 18),
-              action,
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
