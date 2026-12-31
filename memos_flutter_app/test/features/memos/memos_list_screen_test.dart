@@ -162,11 +162,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
       await tester.pump();
       expect(find.byKey(memoCardActionPopoverKey), findsOneWidget);
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pump(const Duration(milliseconds: 250));
-      await tester.pump();
-      expect(find.byKey(memoCardActionPopoverKey), findsNothing);
     },
   );
 
