@@ -8,65 +8,71 @@ import 'package:memos_flutter_app/core/desktop/shortcuts.dart';
 void main() {
   testWidgets('escape pops the current route', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    final navigatorKey = GlobalKey<NavigatorState>();
-    final bindings = normalizeDesktopShortcutBindings(null);
+    try {
+      final navigatorKey = GlobalKey<NavigatorState>();
+      final bindings = normalizeDesktopShortcutBindings(null);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        navigatorKey: navigatorKey,
-        home: DesktopBackShortcutListener(
+      await tester.pumpWidget(
+        MaterialApp(
           navigatorKey: navigatorKey,
-          bindings: bindings,
-          child: const Scaffold(body: Text('home')),
+          home: DesktopBackShortcutListener(
+            navigatorKey: navigatorKey,
+            bindings: bindings,
+            child: const Scaffold(body: Text('home')),
+          ),
         ),
-      ),
-    );
-    navigatorKey.currentState!.push(
-      MaterialPageRoute<void>(
-        builder: (_) => const Scaffold(body: Text('detail')),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('detail'), findsOneWidget);
+      );
+      navigatorKey.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('detail')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('detail'), findsOneWidget);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
 
-    expect(find.text('detail'), findsNothing);
-    expect(find.text('home'), findsOneWidget);
+      expect(find.text('detail'), findsNothing);
+      expect(find.text('home'), findsOneWidget);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 
   testWidgets('escape does not pop while editing text', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    final navigatorKey = GlobalKey<NavigatorState>();
-    final bindings = normalizeDesktopShortcutBindings(null);
+    try {
+      final navigatorKey = GlobalKey<NavigatorState>();
+      final bindings = normalizeDesktopShortcutBindings(null);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        navigatorKey: navigatorKey,
-        home: DesktopBackShortcutListener(
+      await tester.pumpWidget(
+        MaterialApp(
           navigatorKey: navigatorKey,
-          bindings: bindings,
-          child: const Scaffold(body: Text('home')),
+          home: DesktopBackShortcutListener(
+            navigatorKey: navigatorKey,
+            bindings: bindings,
+            child: const Scaffold(body: Text('home')),
+          ),
         ),
-      ),
-    );
-    navigatorKey.currentState!.push(
-      MaterialPageRoute<void>(
-        builder: (_) => const Scaffold(
-          body: TextField(key: ValueKey<String>('editor-field')),
+      );
+      navigatorKey.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(
+            body: TextField(key: ValueKey<String>('editor-field')),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('editor-field')));
-    await tester.pump();
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('editor-field')));
+      await tester.pump();
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
 
-    expect(find.byType(TextField), findsOneWidget);
+      expect(find.byType(TextField), findsOneWidget);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 }
