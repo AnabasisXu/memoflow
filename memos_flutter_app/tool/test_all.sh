@@ -80,7 +80,7 @@ if [ "$run_tests" -eq 1 ]; then
       summary=$(printf '%s\n' "$out" | grep -E 'All tests passed|^[0-9]+ tests passed' | tail -1)
       record test 0 "${summary:-passed} ($(( $(date +%s) - t0 ))s)"
     else
-      printf '%s\n' "$out" | grep -E '❌|Test failed\.|Compilation failed|\[E\]|Expected:|Actual:|Which:|Some tests failed|^[0-9]{2}:[0-9]{2} \+[0-9]+ -[0-9]+' | tail -160 >&2
+      printf '%s\n' "$out" | awk '/❌/{show=1} show{print} /Test failed\./{show=0}' | tail -200 >&2
       printf '%s\n' "$out" | tail -10 >&2
       record test 1 "tests failed ($(( $(date +%s) - t0 ))s)"
     fi
