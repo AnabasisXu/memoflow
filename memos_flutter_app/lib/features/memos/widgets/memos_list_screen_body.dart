@@ -8,7 +8,6 @@ import '../../../core/desktop/desktop_titlebar_navigation_policy.dart';
 import '../../../core/memoflow_palette.dart';
 import '../../../core/platform_layout.dart';
 import '../../../core/scene_micro_guide_widgets.dart';
-import '../../../data/ai/ai_semantic_memo_search_service.dart';
 import '../../../data/models/local_memo.dart';
 import '../../../data/repositories/scene_micro_guide_repository.dart';
 import '../../../i18n/strings.g.dart';
@@ -481,8 +480,6 @@ class MemosListScreenBody extends StatelessWidget {
     required this.onOpenSearch,
     required this.onToggleDesktopHeaderSearch,
     required this.onToggleQuickSearchKind,
-    required this.onStartAiSearch,
-    required this.onStopAiSearch,
     required this.onDismissGuide,
     required this.onViewportLayoutChanged,
     required this.onCollapseFloatingMemo,
@@ -531,8 +528,6 @@ class MemosListScreenBody extends StatelessWidget {
   final VoidCallback onOpenSearch;
   final VoidCallback onToggleDesktopHeaderSearch;
   final ValueChanged<QuickSearchKind> onToggleQuickSearchKind;
-  final VoidCallback onStartAiSearch;
-  final VoidCallback onStopAiSearch;
   final VoidCallback onDismissGuide;
   final VoidCallback onViewportLayoutChanged;
   final VoidCallback onCollapseFloatingMemo;
@@ -570,9 +565,9 @@ class MemosListScreenBody extends StatelessWidget {
         data.showBlankSearchWaiting || data.viewState.query.showSearchLanding
         ? null
         : data.memosError != null
-        ? _buildErrorStatus(context, data.memosError!, query.useAiSearch)
+        ? _buildErrorStatus(context, data.memosError!)
         : (data.memosLoading && data.visibleMemos.isEmpty)
-        ? _buildLoadingStatus(context, query.useAiSearch)
+        ? _buildLoadingStatus(context)
         : (data.visibleMemos.isEmpty)
         ? _buildEmptyStatus(context, data)
         : null;
@@ -580,11 +575,11 @@ class MemosListScreenBody extends StatelessWidget {
         data.showBlankSearchWaiting || data.viewState.query.showSearchLanding
         ? null
         : data.memosError != null
-        ? (query.useAiSearch ? 'ai-error' : 'error')
+        ? 'error'
         : (data.memosLoading && data.visibleMemos.isEmpty)
-        ? (query.useAiSearch ? 'ai-loading' : 'loading')
+        ? 'loading'
         : (data.visibleMemos.isEmpty)
-        ? (query.useAiSearch ? 'ai-empty' : 'empty')
+        ? 'empty'
         : null;
     final memoListBody =
         desktopPrimaryContentOverride ??
@@ -904,11 +899,6 @@ class MemosListScreenBody extends StatelessWidget {
                               else if (data.viewState.query.showSearchLanding)
                                 SliverToBoxAdapter(child: searchLandingChild)
                               else ...[
-                                if (data.viewState.query.useAiSearch &&
-                                    data.visibleMemos.isNotEmpty)
-                                  SliverToBoxAdapter(
-                                    child: _buildAiResultsLabel(context),
-                                  ),
                                 SliverPadding(
                                   padding: EdgeInsets.fromLTRB(
                                     16,
@@ -923,11 +913,6 @@ class MemosListScreenBody extends StatelessWidget {
                                     itemBuilder: animatedItemBuilder,
                                   ),
                                 ),
-                                if (data.viewState.query.canOfferAiSearch &&
-                                    data.visibleMemos.isNotEmpty)
-                                  SliverToBoxAdapter(
-                                    child: _buildAiSearchBottomAction(context),
-                                  ),
                               ],
                               if (data.showLoadMoreHint)
                                 SliverToBoxAdapter(
@@ -1264,47 +1249,14 @@ class MemosListScreenBody extends StatelessWidget {
     );
   }
 
-  Widget _buildLoadingStatus(BuildContext context, bool aiSearchActive) {
-    if (!aiSearchActive) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    final legacy = context.t.strings.legacy;
-    return _buildStatusCard(
-      context,
-      icon: Icons.auto_awesome_outlined,
-      title: legacy.msg_ai_search_loading_title,
-      message: legacy.msg_ai_search_loading_message,
-      action: const CircularProgressIndicator(),
-    );
+  Widget _buildLoadingStatus(BuildContext context) {
+    return const Center(child: CircularProgressIndicator());
   }
 
-  Widget _buildErrorStatus(
-    BuildContext context,
-    Object error,
-    bool aiSearchActive,
-  ) {
-    if (!aiSearchActive) {
-      return Center(
-        child: Text(
-          context.t.strings.legacy.msg_failed_load_3(memosError: error),
-        ),
-      );
-    }
-    final needsConfig = error is AiSemanticMemoSearchConfigurationException;
-    final legacy = context.t.strings.legacy;
-    return _buildStatusCard(
-      context,
-      icon: needsConfig ? Icons.tune_outlined : Icons.error_outline,
-      title: needsConfig
-          ? legacy.msg_ai_search_needs_embedding_model
-          : legacy.msg_ai_search_failed,
-      message: needsConfig
-          ? legacy.msg_ai_search_configure_embedding_model
-          : error.toString(),
-      action: OutlinedButton.icon(
-        onPressed: onStopAiSearch,
-        icon: const Icon(Icons.search, size: 18),
-        label: Text(legacy.msg_ai_search_back_to_keyword_search),
+  Widget _buildErrorStatus(BuildContext context, Object error) {
+    return Center(
+      child: Text(
+        context.t.strings.legacy.msg_failed_load_3(memosError: error),
       ),
     );
   }
@@ -1313,34 +1265,6 @@ class MemosListScreenBody extends StatelessWidget {
     BuildContext context,
     MemosListScreenBodyData bodyData,
   ) {
-    final query = bodyData.viewState.query;
-    final legacy = context.t.strings.legacy;
-    if (query.useAiSearch) {
-      return _buildStatusCard(
-        context,
-        icon: Icons.auto_awesome_outlined,
-        title: legacy.msg_ai_search_no_matches,
-        message: legacy.msg_ai_search_keyword_available,
-        action: OutlinedButton.icon(
-          onPressed: onStopAiSearch,
-          icon: const Icon(Icons.search, size: 18),
-          label: Text(legacy.msg_ai_search_back_to_keyword_search),
-        ),
-      );
-    }
-    if (query.canOfferAiSearch) {
-      return _buildStatusCard(
-        context,
-        icon: Icons.search_off_outlined,
-        title: legacy.msg_no_results_found,
-        message: legacy.msg_ai_search_try_related_memos,
-        action: FilledButton.icon(
-          onPressed: onStartAiSearch,
-          icon: const Icon(Icons.auto_awesome, size: 18),
-          label: Text(legacy.msg_ai_search_use_ai_search),
-        ),
-      );
-    }
     return Padding(
       padding: const EdgeInsets.only(top: 140),
       child: Center(
@@ -1348,64 +1272,6 @@ class MemosListScreenBody extends StatelessWidget {
           bodyData.searching
               ? context.t.strings.legacy.msg_no_results_found
               : context.t.strings.legacy.msg_no_content_yet,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAiResultsLabel(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colorScheme.primaryContainer.withValues(alpha: 0.55),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: colorScheme.primary.withValues(alpha: 0.16),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(
-            children: [
-              Icon(
-                Icons.auto_awesome,
-                size: 18,
-                color: colorScheme.onPrimaryContainer,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  context.t.strings.legacy.msg_ai_search_results_label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: colorScheme.onPrimaryContainer,
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: onStopAiSearch,
-                child: Text(context.t.strings.legacy.msg_ai_search_keyword),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAiSearchBottomAction(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 140),
-      child: Center(
-        child: OutlinedButton.icon(
-          onPressed: onStartAiSearch,
-          icon: const Icon(Icons.auto_awesome, size: 18),
-          label: Text(
-            context.t.strings.legacy.msg_ai_search_use_for_related_memos,
-          ),
         ),
       ),
     );

@@ -14,7 +14,6 @@ class MemosListController {
     required String? resolvedTag,
     required bool useShortcutFilter,
     required bool useQuickSearch,
-    required bool useAiSearch,
     required bool useRemoteSearch,
     required int? startTimeSec,
     required int? endTimeSecExclusive,
@@ -96,7 +95,6 @@ class MemosListController {
                 'shortcutFilterLength': normalizedShortcutFilter.length,
               },
               'useQuickSearch': useQuickSearch,
-              'useAiSearch': useAiSearch,
               if (quickSearchKind != null)
                 'quickSearchKind': quickSearchKind.name,
               'useRemoteSearch': useRemoteSearch,

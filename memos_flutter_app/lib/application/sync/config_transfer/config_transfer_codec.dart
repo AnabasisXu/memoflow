@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import '../../../data/ai/ai_settings_models.dart';
 import '../../../data/models/app_lock.dart';
 import '../../../data/models/app_preferences.dart';
 import '../../../data/models/image_bed_settings.dart';
@@ -23,7 +22,6 @@ class ConfigTransferCodec {
   static const locationSettingsPath = 'config/location_settings.json';
   static const imageCompressionSettingsPath =
       'config/image_compression_settings.json';
-  static const aiSettingsPath = 'config/ai_settings.json';
   static const imageBedSettingsPath = 'config/image_bed.json';
   static const appLockPath = 'config/app_lock.json';
   static const webDavSettingsPath = 'config/webdav_settings.json';
@@ -61,9 +59,6 @@ class ConfigTransferCodec {
           if (value != null) {
             writeFile(imageCompressionSettingsPath, value.toJson());
           }
-        case MemoFlowMigrationConfigType.aiSettings:
-          final value = bundle.aiSettings;
-          if (value != null) writeFile(aiSettingsPath, value.toJson());
         case MemoFlowMigrationConfigType.imageBedSettings:
           final value = bundle.imageBedSettings;
           if (value != null) writeFile(imageBedSettingsPath, value.toJson());
@@ -115,7 +110,6 @@ class ConfigTransferCodec {
     }
 
     final preferencesJson = await readJson(preferencesPath);
-    final aiJson = await readJson(aiSettingsPath);
     final reminderJson = await readJson(reminderSettingsPath);
     final imageBedJson = await readJson(imageBedSettingsPath);
     final imageCompressionJson = await readJson(imageCompressionSettingsPath);
@@ -138,7 +132,6 @@ class ConfigTransferCodec {
       preferences: preferencesJson == null
           ? null
           : AppPreferencesTransferPayload.fromJson(preferencesJson),
-      aiSettings: aiJson == null ? null : AiSettings.fromJson(aiJson),
       reminderSettings: reminderJson == null
           ? null
           : ReminderSettings.fromJson(

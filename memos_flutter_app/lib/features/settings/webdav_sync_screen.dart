@@ -1605,8 +1605,6 @@ class _WebDavSyncScreenState extends ConsumerState<WebDavSyncScreen> {
         context.t.strings.legacy.msg_restore_config_item_image_bed,
       WebDavBackupConfigType.appLock =>
         context.t.strings.legacy.msg_restore_config_item_app_lock,
-      WebDavBackupConfigType.aiSettings =>
-        context.t.strings.legacy.msg_restore_config_item_ai,
       WebDavBackupConfigType.imageCompressionSettings =>
         context.t.strings.legacy.msg_restore_config_item_image_compression,
       _ => type.name,

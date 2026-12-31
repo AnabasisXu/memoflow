@@ -21,7 +21,6 @@ import '../../data/models/app_lock.dart';
 import '../../data/models/app_preferences.dart';
 import '../../data/models/compose_draft.dart';
 import '../../data/models/reminder_settings.dart';
-import '../../data/repositories/ai_settings_repository.dart';
 import '../../data/models/webdav_vault.dart';
 import '../../data/repositories/webdav_vault_password_repository.dart';
 import '../../data/repositories/webdav_device_id_repository.dart';
@@ -33,7 +32,6 @@ import 'webdav_vault_service.dart';
 
 const _webDavMetaFile = 'meta.json';
 const _webDavPreferencesFile = 'preferences.json';
-const _webDavAiFile = 'ai_settings.json';
 const _webDavAppLockFile = 'app_lock.json';
 const _webDavDraftFile = 'note_draft.json';
 const _webDavReminderFile = 'reminder_settings.json';
@@ -43,7 +41,6 @@ const _webDavLocationFile = 'location_settings.json';
 const _webDavTemplateFile = 'template_settings.json';
 const _webDavTagsFile = 'tags.json';
 const _webDavPreferencesEncFile = 'preferences.enc';
-const _webDavAiEncFile = 'ai_settings.enc';
 const _webDavAppLockEncFile = 'app_lock.enc';
 const _webDavDraftEncFile = 'note_draft.enc';
 const _webDavReminderEncFile = 'reminder_settings.enc';
@@ -57,7 +54,6 @@ const _webDavDeprecatedDelay = Duration(days: 7);
 class WebDavSyncLocalSnapshot {
   const WebDavSyncLocalSnapshot({
     required this.preferences,
-    required this.aiSettings,
     required this.reminderSettings,
     required this.imageBedSettings,
     required this.imageCompressionSettings,
@@ -69,7 +65,6 @@ class WebDavSyncLocalSnapshot {
   });
 
   final AppPreferences preferences;
-  final AiSettings aiSettings;
   final ReminderSettings reminderSettings;
   final ImageBedSettings imageBedSettings;
   final ImageCompressionSettings imageCompressionSettings;
@@ -86,7 +81,6 @@ abstract class WebDavSyncLocalAdapter {
   Future<WebDavSyncLocalSnapshot> readSnapshot();
 
   Future<void> applyPreferences(AppPreferences preferences);
-  Future<void> applyAiSettings(AiSettings settings);
   Future<void> applyReminderSettings(ReminderSettings settings);
   Future<void> applyImageBedSettings(ImageBedSettings settings);
   Future<void> applyImageCompressionSettings(ImageCompressionSettings settings);
@@ -547,8 +541,6 @@ class WebDavSyncService {
     final entries = <String, Map<String, dynamic>>{
       useVault ? _webDavPreferencesEncFile : _webDavPreferencesFile:
           preferencesPayload,
-      useVault ? _webDavAiEncFile : _webDavAiFile: snapshot.aiSettings
-          .toWebDavJson(),
       useVault ? _webDavReminderEncFile : _webDavReminderFile: snapshot
           .reminderSettings
           .toJson(),
@@ -833,10 +825,6 @@ class WebDavSyncService {
         final merged = await _mergePreferences(remote);
         await _localAdapter.applyPreferences(merged);
         break;
-      case _webDavAiFile:
-        final settings = AiSettings.fromJson(json);
-        await _localAdapter.applyAiSettings(settings);
-        break;
       case _webDavReminderFile:
         final current = (await _localAdapter.readSnapshot()).reminderSettings;
         final settings = ReminderSettings.fromJson(json, fallback: current);
@@ -968,7 +956,6 @@ class WebDavSyncService {
 
   Set<String> _legacyPlainFiles() => const <String>{
     _webDavPreferencesFile,
-    _webDavAiFile,
     _webDavAppLockFile,
     _webDavDraftFile,
     _webDavReminderFile,

@@ -26,7 +26,6 @@ void main() {
 
   test('desktop quick top-level actions map to drawer destinations', () {
     final expectedDestinations = <HomeQuickAction, AppDrawerDestination>{
-      HomeQuickAction.aiSummary: AppDrawerDestination.aiSummary,
       HomeQuickAction.dailyReview: AppDrawerDestination.dailyReview,
       HomeQuickAction.collections: AppDrawerDestination.collections,
       HomeQuickAction.resources: AppDrawerDestination.resources,

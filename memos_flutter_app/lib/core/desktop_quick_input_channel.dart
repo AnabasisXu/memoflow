@@ -21,8 +21,6 @@ const String desktopSettingsPingMethod = 'desktop.settings.ping';
 const String desktopSettingsReopenOnboardingMethod =
     'desktop.settings.reopenOnboarding';
 const String desktopMainReloadWorkspaceMethod = 'desktop.main.reloadWorkspace';
-const String desktopMainReloadAiSettingsMethod =
-    'desktop.main.reloadAiSettings';
 const String desktopMainReloadPreferencesMethod =
     'desktop.main.reloadPreferences';
 const String desktopMainGetWorkspaceSnapshotMethod =

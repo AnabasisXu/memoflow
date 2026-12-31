@@ -79,7 +79,6 @@ enum HomeQuickAction {
   none,
   monthlyStats,
   collections,
-  aiSummary,
   dailyReview,
   explore,
   notifications,
@@ -122,14 +121,12 @@ class AppPreferences {
     accountCustomThemes: {},
     showDrawerExplore: true,
     showDrawerDailyReview: true,
-    showDrawerAiSummary: true,
     showDrawerDraftBox: true,
     showDrawerResources: true,
     showDrawerArchive: true,
     homeQuickActionPrimary: HomeQuickAction.monthlyStats,
-    homeQuickActionSecondary: HomeQuickAction.aiSummary,
-    homeQuickActionTertiary: HomeQuickAction.dailyReview,
-    aiSummaryAllowPrivateMemos: false,
+    homeQuickActionSecondary: HomeQuickAction.dailyReview,
+    homeQuickActionTertiary: HomeQuickAction.collections,
     thirdPartyShareEnabled: false,
     windowsCloseToTray: true,
     memoToolbarPreferences: MemoToolbarPreferences.defaults,
@@ -178,14 +175,12 @@ class AppPreferences {
     required this.accountCustomThemes,
     required this.showDrawerExplore,
     required this.showDrawerDailyReview,
-    required this.showDrawerAiSummary,
     required this.showDrawerDraftBox,
     required this.showDrawerResources,
     required this.showDrawerArchive,
     required this.homeQuickActionPrimary,
     required this.homeQuickActionSecondary,
     required this.homeQuickActionTertiary,
-    required this.aiSummaryAllowPrivateMemos,
     required this.thirdPartyShareEnabled,
     required this.windowsCloseToTray,
     required this.memoToolbarPreferences,
@@ -226,14 +221,12 @@ class AppPreferences {
   final Map<String, CustomThemeSettings> accountCustomThemes;
   final bool showDrawerExplore;
   final bool showDrawerDailyReview;
-  final bool showDrawerAiSummary;
   final bool showDrawerDraftBox;
   final bool showDrawerResources;
   final bool showDrawerArchive;
   final HomeQuickAction homeQuickActionPrimary;
   final HomeQuickAction homeQuickActionSecondary;
   final HomeQuickAction homeQuickActionTertiary;
-  final bool aiSummaryAllowPrivateMemos;
   final bool thirdPartyShareEnabled;
   final bool windowsCloseToTray;
   final MemoToolbarPreferences memoToolbarPreferences;
@@ -302,14 +295,12 @@ class AppPreferences {
     ),
     'showDrawerExplore': showDrawerExplore,
     'showDrawerDailyReview': showDrawerDailyReview,
-    'showDrawerAiSummary': showDrawerAiSummary,
     'showDrawerDraftBox': showDrawerDraftBox,
     'showDrawerResources': showDrawerResources,
     'showDrawerArchive': showDrawerArchive,
     'homeQuickActionPrimary': homeQuickActionPrimary.name,
     'homeQuickActionSecondary': homeQuickActionSecondary.name,
     'homeQuickActionTertiary': homeQuickActionTertiary.name,
-    'aiSummaryAllowPrivateMemos': aiSummaryAllowPrivateMemos,
     'thirdPartyShareEnabled': thirdPartyShareEnabled,
     'windowsCloseToTray': windowsCloseToTray,
     'memoToolbarPreferences': memoToolbarPreferences.toJson(),
@@ -669,10 +660,6 @@ class AppPreferences {
         'showDrawerDailyReview',
         AppPreferences.defaults.showDrawerDailyReview,
       ),
-      showDrawerAiSummary: parseBool(
-        'showDrawerAiSummary',
-        AppPreferences.defaults.showDrawerAiSummary,
-      ),
       showDrawerDraftBox: parseBool(
         'showDrawerDraftBox',
         AppPreferences.defaults.showDrawerDraftBox,
@@ -696,10 +683,6 @@ class AppPreferences {
       homeQuickActionTertiary: parseHomeQuickAction(
         'homeQuickActionTertiary',
         AppPreferences.defaults.homeQuickActionTertiary,
-      ),
-      aiSummaryAllowPrivateMemos: parseBool(
-        'aiSummaryAllowPrivateMemos',
-        AppPreferences.defaults.aiSummaryAllowPrivateMemos,
       ),
       thirdPartyShareEnabled: parseBool(
         'thirdPartyShareEnabled',
@@ -748,14 +731,12 @@ class AppPreferences {
     Map<String, CustomThemeSettings>? accountCustomThemes,
     bool? showDrawerExplore,
     bool? showDrawerDailyReview,
-    bool? showDrawerAiSummary,
     bool? showDrawerDraftBox,
     bool? showDrawerResources,
     bool? showDrawerArchive,
     HomeQuickAction? homeQuickActionPrimary,
     HomeQuickAction? homeQuickActionSecondary,
     HomeQuickAction? homeQuickActionTertiary,
-    bool? aiSummaryAllowPrivateMemos,
     bool? thirdPartyShareEnabled,
     bool? windowsCloseToTray,
     MemoToolbarPreferences? memoToolbarPreferences,
@@ -806,7 +787,6 @@ class AppPreferences {
       showDrawerExplore: showDrawerExplore ?? this.showDrawerExplore,
       showDrawerDailyReview:
           showDrawerDailyReview ?? this.showDrawerDailyReview,
-      showDrawerAiSummary: showDrawerAiSummary ?? this.showDrawerAiSummary,
       showDrawerDraftBox: showDrawerDraftBox ?? this.showDrawerDraftBox,
       showDrawerResources: showDrawerResources ?? this.showDrawerResources,
       showDrawerArchive: showDrawerArchive ?? this.showDrawerArchive,
@@ -816,8 +796,6 @@ class AppPreferences {
           homeQuickActionSecondary ?? this.homeQuickActionSecondary,
       homeQuickActionTertiary:
           homeQuickActionTertiary ?? this.homeQuickActionTertiary,
-      aiSummaryAllowPrivateMemos:
-          aiSummaryAllowPrivateMemos ?? this.aiSummaryAllowPrivateMemos,
       thirdPartyShareEnabled:
           thirdPartyShareEnabled ?? this.thirdPartyShareEnabled,
       windowsCloseToTray: windowsCloseToTray ?? this.windowsCloseToTray,

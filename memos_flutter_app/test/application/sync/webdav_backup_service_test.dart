@@ -19,7 +19,6 @@ import 'package:memos_flutter_app/data/models/memo_template_settings.dart';
 import 'package:memos_flutter_app/data/models/tag_snapshot.dart';
 import 'package:memos_flutter_app/data/models/webdav_backup_state.dart';
 import 'package:memos_flutter_app/data/models/webdav_settings.dart';
-import 'package:memos_flutter_app/data/repositories/ai_settings_repository.dart';
 import 'package:memos_flutter_app/data/repositories/webdav_backup_password_repository.dart';
 import 'package:memos_flutter_app/data/repositories/webdav_backup_state_repository.dart';
 import 'package:memos_flutter_app/data/repositories/webdav_vault_password_repository.dart';
@@ -108,9 +107,6 @@ class _FakeConfigAdapter implements WebDavSyncLocalAdapter {
 
   @override
   Future<void> applyPreferences(AppPreferences preferences) async {}
-
-  @override
-  Future<void> applyAiSettings(AiSettings settings) async {}
 
   @override
   Future<void> applyReminderSettings(ReminderSettings settings) async {}
@@ -235,7 +231,6 @@ class _FakeWebDavClient implements WebDavClient {
 WebDavSyncLocalSnapshot _defaultSnapshot() {
   return WebDavSyncLocalSnapshot(
     preferences: AppPreferences.defaults,
-    aiSettings: AiSettings.defaults,
     reminderSettings: ReminderSettings.defaultsFor(AppLanguage.en),
     imageBedSettings: ImageBedSettings.defaults,
     imageCompressionSettings: ImageCompressionSettings.defaults,

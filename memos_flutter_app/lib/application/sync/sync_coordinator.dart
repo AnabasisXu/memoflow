@@ -265,7 +265,6 @@ Set<WebDavBackupConfigType> extractBackupConfigPromptCandidates(
     if (bundle.imageCompressionSettings != null)
       WebDavBackupConfigType.imageCompressionSettings,
     if (bundle.appLockSnapshot != null) WebDavBackupConfigType.appLock,
-    if (bundle.aiSettings != null) WebDavBackupConfigType.aiSettings,
   };
 }
 

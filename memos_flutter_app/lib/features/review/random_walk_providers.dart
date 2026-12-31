@@ -4,12 +4,9 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/tags.dart';
-import '../../data/ai/ai_analysis_models.dart';
 import '../../data/api/memos_api.dart';
 import '../../data/models/local_memo.dart';
 import '../../state/memos/memos_providers.dart';
-import '../../state/review/ai_analysis_provider.dart';
-import '../../state/settings/device_preferences_provider.dart';
 import '../../state/system/database_provider.dart';
 import '../../state/system/session_provider.dart';
 import '../../state/tags/tag_color_lookup.dart';
@@ -41,8 +38,6 @@ final randomWalkDeckProvider =
               );
         case RandomWalkSourceScope.exploreMemos:
           return Stream.fromFuture(loadExploreRandomWalkEntries(ref, query));
-        case RandomWalkSourceScope.aiHistory:
-          return Stream.fromFuture(loadAiHistoryRandomWalkEntries(ref, query));
       }
     });
 
@@ -126,72 +121,6 @@ Future<List<RandomWalkDeckEntry>> collectExploreRandomWalkEntries({
   return sampler.take();
 }
 
-Future<List<RandomWalkDeckEntry>> loadAiHistoryRandomWalkEntries(
-  Ref ref,
-  RandomWalkQuery query,
-) async {
-  final repository = ref.read(aiAnalysisRepositoryProvider);
-  final history = await repository.listAnalysisReportHistory(
-    analysisType: AiAnalysisType.emotionMap,
-    limit: null,
-  );
-  final selected = buildRandomWalkEntriesFromAiHistory(history, query: query);
-  if (selected.isEmpty) return const <RandomWalkDeckEntry>[];
-
-  final reports = <int, AiSavedAnalysisReport>{};
-  await Future.wait(
-    selected.map((entry) async {
-      final historyEntry = entry.historyEntry;
-      if (historyEntry == null || historyEntry.taskId <= 0) return;
-      final report = await repository.loadAnalysisReportByTaskId(
-        historyEntry.taskId,
-      );
-      if (report != null) {
-        reports[historyEntry.taskId] = report;
-      }
-    }),
-  );
-
-  final language = ref.read(devicePreferencesProvider).language;
-  final isZh = isZhLanguage(language);
-  return selected
-      .map((entry) {
-        final historyEntry = entry.historyEntry!;
-        final report = reports[historyEntry.taskId];
-        final fullBodyText = report == null
-            ? historyEntry.summary.trim()
-            : buildAiHistoryFullBodyText(report, isZh: isZh);
-        return RandomWalkDeckEntry.aiHistory(
-          historyEntry: historyEntry,
-          fullBodyText: fullBodyText,
-        );
-      })
-      .toList(growable: false);
-}
-
-List<RandomWalkDeckEntry> buildRandomWalkEntriesFromAiHistory(
-  Iterable<AiSavedAnalysisHistoryEntry> history, {
-  required RandomWalkQuery query,
-}) {
-  final random = math.Random(query.sampleSeed);
-  final filtered = history
-      .where((entry) {
-        if (entry.taskId <= 0) return false;
-        if (entry.summary.trim().isEmpty &&
-            entry.promptTemplate.trim().isEmpty) {
-          return false;
-        }
-        return _entryMatchesDate(entry, query);
-      })
-      .map(
-        (entry) => RandomWalkDeckEntry.aiHistory(
-          historyEntry: entry,
-          fullBodyText: entry.summary.trim(),
-        ),
-      );
-  return sampleUpTo(filtered, query.sampleLimit, random);
-}
-
 String _buildExploreFilter({required bool includeProtected}) {
   final visibilities = includeProtected ? ['PUBLIC', 'PROTECTED'] : ['PUBLIC'];
   final visibilityExpr = visibilities.map((value) => '"$value"').join(', ');
@@ -204,7 +133,7 @@ bool _memoMatchesQuery(
   TagColorLookup tagColors,
 ) {
   if (!_memoMatchesDate(memo, query)) return false;
-  if (!query.supportsTagFilter || query.selectedTagKeys.isEmpty) {
+  if (query.selectedTagKeys.isEmpty) {
     return true;
   }
   final memoTagKeys = memo.tags
@@ -228,21 +157,6 @@ bool _memoMatchesDate(LocalMemo memo, RandomWalkQuery query) {
   if (endSec != null) {
     final memoSec = memo.createTime.toUtc().millisecondsSinceEpoch ~/ 1000;
     if (memoSec >= endSec) return false;
-  }
-  return true;
-}
-
-bool _entryMatchesDate(
-  AiSavedAnalysisHistoryEntry entry,
-  RandomWalkQuery query,
-) {
-  final startSec = query.dateStartSec;
-  if (startSec != null && entry.createdTime ~/ 1000 < startSec) {
-    return false;
-  }
-  final endSec = query.dateEndSecExclusive;
-  if (endSec != null && entry.createdTime ~/ 1000 >= endSec) {
-    return false;
   }
   return true;
 }

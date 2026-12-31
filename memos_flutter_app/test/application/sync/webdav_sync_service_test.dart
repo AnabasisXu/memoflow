@@ -17,7 +17,6 @@ import 'package:memos_flutter_app/data/models/tag_snapshot.dart';
 import 'package:memos_flutter_app/data/models/webdav_settings.dart';
 import 'package:memos_flutter_app/data/models/webdav_sync_meta.dart';
 import 'package:memos_flutter_app/data/models/webdav_sync_state.dart';
-import 'package:memos_flutter_app/data/repositories/ai_settings_repository.dart';
 import 'package:memos_flutter_app/data/repositories/webdav_vault_password_repository.dart';
 import 'package:memos_flutter_app/data/repositories/webdav_device_id_repository.dart';
 import 'package:memos_flutter_app/data/repositories/webdav_sync_state_repository.dart';
@@ -27,7 +26,6 @@ import 'package:memos_flutter_app/state/settings/preferences_provider.dart';
 import 'package:memos_flutter_app/state/settings/reminder_settings_provider.dart';
 
 const _preferencesFile = 'preferences.json';
-const _aiFile = 'ai_settings.json';
 const _reminderFile = 'reminder_settings.json';
 const _imageBedFile = 'image_bed.json';
 const _imageCompressionFile = 'image_compression_settings.json';
@@ -99,9 +97,6 @@ class FakeWebDavSyncLocalAdapter implements WebDavSyncLocalAdapter {
 
   @override
   Future<void> applyPreferences(AppPreferences preferences) async {}
-
-  @override
-  Future<void> applyAiSettings(AiSettings settings) async {}
 
   @override
   Future<void> applyReminderSettings(ReminderSettings settings) async {}
@@ -244,7 +239,6 @@ String _jsonHash(Map<String, dynamic> json) {
 WebDavSyncLocalSnapshot _defaultSnapshot() {
   return WebDavSyncLocalSnapshot(
     preferences: AppPreferences.defaults,
-    aiSettings: AiSettings.defaults,
     reminderSettings: ReminderSettings.defaultsFor(AppLanguage.en),
     imageBedSettings: ImageBedSettings.defaults,
     imageCompressionSettings: ImageCompressionSettings.defaults,
@@ -416,11 +410,6 @@ void main() {
         updatedAt: '2024-01-01T00:00:00Z',
         size: 10,
       ),
-      _aiFile: WebDavFileMeta(
-        hash: _jsonHash(snapshot.aiSettings.toWebDavJson()),
-        updatedAt: '2024-01-01T00:00:00Z',
-        size: 10,
-      ),
       _reminderFile: WebDavFileMeta(
         hash: _jsonHash(snapshot.reminderSettings.toJson()),
         updatedAt: '2024-01-01T00:00:00Z',
@@ -564,58 +553,4 @@ void main() {
     },
   );
 
-  test('sync uploads AI settings without legacy insight alias', () async {
-    final snapshot = _defaultSnapshot();
-    final stateRepo = FakeWebDavSyncStateRepository(WebDavSyncState.empty);
-    final deviceRepo = FakeWebDavDeviceIdRepository('device-1');
-    final localAdapter = FakeWebDavSyncLocalAdapter(
-      WebDavSyncLocalSnapshot(
-        preferences: snapshot.preferences,
-        aiSettings: snapshot.aiSettings.copyWith(
-          analysisPromptTemplates: const <String, String>{
-            'emotion_map': 'Summarize emotional patterns.',
-          },
-        ),
-        reminderSettings: snapshot.reminderSettings,
-        imageBedSettings: snapshot.imageBedSettings,
-        imageCompressionSettings: snapshot.imageCompressionSettings,
-        locationSettings: snapshot.locationSettings,
-        templateSettings: snapshot.templateSettings,
-        appLockSnapshot: snapshot.appLockSnapshot,
-        noteDraft: snapshot.noteDraft,
-        tagsSnapshot: snapshot.tagsSnapshot,
-      ),
-    );
-    final fakeClient = _FakeWebDavClient(
-      baseUrl: Uri.parse('https://example.com'),
-    );
-
-    final service = WebDavSyncService(
-      syncStateRepository: stateRepo,
-      deviceIdRepository: deviceRepo,
-      localAdapter: localAdapter,
-      vaultService: WebDavVaultService(),
-      vaultPasswordRepository: FakeWebDavVaultPasswordRepository(),
-      clientFactory:
-          ({
-            required Uri baseUrl,
-            required WebDavSettings settings,
-            void Function(DebugLogEntry entry)? logWriter,
-          }) => fakeClient,
-    );
-
-    final result = await service.syncNow(
-      settings: _validSettings(),
-      accountKey: 'account',
-    );
-
-    expect(result, isA<WebDavSyncSuccess>());
-    final aiPut = fakeClient.putCalls.firstWhere(
-      (call) => call.uri.pathSegments.last == _aiFile,
-    );
-    final encoded =
-        jsonDecode(utf8.decode(aiPut.body!)) as Map<String, dynamic>;
-    expect(encoded['analysisPromptTemplates'], isNotEmpty);
-    expect(encoded.containsKey('insightPromptTemplates'), isFalse);
-  });
 }

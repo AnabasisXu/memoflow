@@ -1,4 +1,3 @@
-import '../../../data/ai/ai_settings_models.dart';
 import '../../../data/models/app_lock.dart';
 import '../../../data/models/app_preferences.dart';
 import '../../../data/models/image_bed_settings.dart';
@@ -15,7 +14,6 @@ abstract class ConfigTransferLocalAdapter {
   Future<AppPreferences> readPreferences();
   Future<void> applyPreferences(AppPreferences preferences);
 
-  Future<void> applyAiSettings(AiSettings settings);
   Future<void> applyReminderSettings(ReminderSettings settings);
   Future<void> applyImageBedSettings(ImageBedSettings settings);
   Future<void> applyImageCompressionSettings(ImageCompressionSettings settings);
@@ -73,11 +71,6 @@ class ConfigTransferApplyService {
         bundle.imageCompressionSettings!,
       );
       applied.add(MemoFlowMigrationConfigType.imageCompressionSettings);
-    }
-    if (allowedTypes.contains(MemoFlowMigrationConfigType.aiSettings) &&
-        bundle.aiSettings != null) {
-      await localAdapter.applyAiSettings(bundle.aiSettings!);
-      applied.add(MemoFlowMigrationConfigType.aiSettings);
     }
     if (allowedTypes.contains(MemoFlowMigrationConfigType.imageBedSettings) &&
         bundle.imageBedSettings != null) {

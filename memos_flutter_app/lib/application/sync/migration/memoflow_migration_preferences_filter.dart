@@ -19,11 +19,9 @@ class AppPreferencesTransferPayload {
     required this.customTheme,
     required this.showDrawerExplore,
     required this.showDrawerDailyReview,
-    required this.showDrawerAiSummary,
     required this.showDrawerDraftBox,
     required this.showDrawerResources,
     required this.showDrawerArchive,
-    required this.aiSummaryAllowPrivateMemos,
     required this.memoToolbarPreferences,
   });
 
@@ -42,11 +40,9 @@ class AppPreferencesTransferPayload {
   final CustomThemeSettings customTheme;
   final bool showDrawerExplore;
   final bool showDrawerDailyReview;
-  final bool showDrawerAiSummary;
   final bool showDrawerDraftBox;
   final bool showDrawerResources;
   final bool showDrawerArchive;
-  final bool aiSummaryAllowPrivateMemos;
   final MemoToolbarPreferences memoToolbarPreferences;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -65,11 +61,9 @@ class AppPreferencesTransferPayload {
     'customTheme': customTheme.toJson(),
     'showDrawerExplore': showDrawerExplore,
     'showDrawerDailyReview': showDrawerDailyReview,
-    'showDrawerAiSummary': showDrawerAiSummary,
     'showDrawerDraftBox': showDrawerDraftBox,
     'showDrawerResources': showDrawerResources,
     'showDrawerArchive': showDrawerArchive,
-    'aiSummaryAllowPrivateMemos': aiSummaryAllowPrivateMemos,
     'memoToolbarPreferences': memoToolbarPreferences.toJson(),
   };
 
@@ -137,9 +131,6 @@ class AppPreferencesTransferPayload {
       showDrawerDailyReview:
           (json['showDrawerDailyReview'] as bool?) ??
           AppPreferences.defaults.showDrawerDailyReview,
-      showDrawerAiSummary:
-          (json['showDrawerAiSummary'] as bool?) ??
-          AppPreferences.defaults.showDrawerAiSummary,
       showDrawerDraftBox:
           (json['showDrawerDraftBox'] as bool?) ??
           AppPreferences.defaults.showDrawerDraftBox,
@@ -149,9 +140,6 @@ class AppPreferencesTransferPayload {
       showDrawerArchive:
           (json['showDrawerArchive'] as bool?) ??
           AppPreferences.defaults.showDrawerArchive,
-      aiSummaryAllowPrivateMemos:
-          (json['aiSummaryAllowPrivateMemos'] as bool?) ??
-          AppPreferences.defaults.aiSummaryAllowPrivateMemos,
       memoToolbarPreferences: rawToolbar is Map
           ? MemoToolbarPreferences.fromJson(rawToolbar.cast<String, dynamic>())
           : AppPreferences.defaults.memoToolbarPreferences,
@@ -179,11 +167,9 @@ class MigrationPreferencesFilter {
       customTheme: source.customTheme,
       showDrawerExplore: source.showDrawerExplore,
       showDrawerDailyReview: source.showDrawerDailyReview,
-      showDrawerAiSummary: source.showDrawerAiSummary,
       showDrawerDraftBox: source.showDrawerDraftBox,
       showDrawerResources: source.showDrawerResources,
       showDrawerArchive: source.showDrawerArchive,
-      aiSummaryAllowPrivateMemos: source.aiSummaryAllowPrivateMemos,
       memoToolbarPreferences: source.memoToolbarPreferences,
     );
   }
@@ -208,11 +194,9 @@ class MigrationPreferencesFilter {
       customTheme: incoming.customTheme,
       showDrawerExplore: incoming.showDrawerExplore,
       showDrawerDailyReview: incoming.showDrawerDailyReview,
-      showDrawerAiSummary: incoming.showDrawerAiSummary,
       showDrawerDraftBox: incoming.showDrawerDraftBox,
       showDrawerResources: incoming.showDrawerResources,
       showDrawerArchive: incoming.showDrawerArchive,
-      aiSummaryAllowPrivateMemos: incoming.aiSummaryAllowPrivateMemos,
       memoToolbarPreferences: incoming.memoToolbarPreferences,
     );
   }

@@ -191,13 +191,6 @@ List<HomeQuickActionChipData> _buildQuickActions({VoidCallback? onPressed}) {
       onPressed: onPressed ?? () {},
     ),
     HomeQuickActionChipData(
-      action: HomeQuickAction.aiSummary,
-      icon: Icons.auto_awesome,
-      label: 'AI Summary',
-      iconColor: Colors.purple,
-      onPressed: () {},
-    ),
-    HomeQuickActionChipData(
       action: HomeQuickAction.dailyReview,
       icon: Icons.explore,
       label: 'Random Review',

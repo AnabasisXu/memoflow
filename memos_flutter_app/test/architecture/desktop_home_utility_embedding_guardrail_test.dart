@@ -139,10 +139,6 @@ void main() {
       isTrue,
     );
     expect(
-      quickActionNavigation.contains('AppDrawerDestination.aiSummary'),
-      isTrue,
-    );
-    expect(
       quickActionNavigation.contains('AppDrawerDestination.dailyReview'),
       isTrue,
     );

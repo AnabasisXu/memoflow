@@ -128,14 +128,14 @@ class DesktopShortcutsSettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDesktop = isDesktopShortcutEnabled();
+    final isSupported = isKeyboardShortcutEnabled();
     return SettingsPage(
       showBackButton: showBackButton,
-      title: Text(context.t.strings.legacy.msg_shortcuts),
+      title: Text(context.t.strings.legacy.msg_shortcut_settings),
       contentKey: const ValueKey<String>('desktopShortcuts.boundedContent'),
       actions: [
         TextButton(
-          onPressed: isDesktop
+          onPressed: isSupported
               ? () {
                   ref
                       .read(devicePreferencesProvider.notifier)
@@ -150,7 +150,7 @@ class DesktopShortcutsSettingsScreen extends ConsumerWidget {
         ),
       ],
       children: [
-        if (!isDesktop)
+        if (!isSupported)
           SettingsSection(
             children: [
               SettingsInfoRow(

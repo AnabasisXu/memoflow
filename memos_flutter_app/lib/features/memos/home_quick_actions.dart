@@ -9,7 +9,6 @@ const List<HomeQuickAction> kHomeQuickActionCandidateOrder = [
   HomeQuickAction.collections,
   HomeQuickAction.explore,
   HomeQuickAction.dailyReview,
-  HomeQuickAction.aiSummary,
   HomeQuickAction.monthlyStats,
   HomeQuickAction.notifications,
   HomeQuickAction.resources,
@@ -18,14 +17,13 @@ const List<HomeQuickAction> kHomeQuickActionCandidateOrder = [
 
 const List<HomeQuickAction> kHomeQuickActionSlotDefaults = [
   HomeQuickAction.monthlyStats,
-  HomeQuickAction.aiSummary,
   HomeQuickAction.dailyReview,
+  HomeQuickAction.collections,
 ];
 
 const List<HomeQuickAction> kHomeQuickActionFillOrder = [
   HomeQuickAction.monthlyStats,
   HomeQuickAction.collections,
-  HomeQuickAction.aiSummary,
   HomeQuickAction.dailyReview,
   HomeQuickAction.explore,
   HomeQuickAction.notifications,
@@ -58,7 +56,6 @@ bool isHomeQuickActionAvailable(
     HomeQuickAction.explore || HomeQuickAction.notifications => hasAccount,
     HomeQuickAction.monthlyStats ||
     HomeQuickAction.collections ||
-    HomeQuickAction.aiSummary ||
     HomeQuickAction.dailyReview ||
     HomeQuickAction.resources ||
     HomeQuickAction.archived => true,
@@ -131,7 +128,6 @@ String homeQuickActionLabel(BuildContext context, HomeQuickAction action) {
     HomeQuickAction.none => context.t.strings.legacy.msg_none,
     HomeQuickAction.monthlyStats => context.t.strings.legacy.msg_monthly_stats,
     HomeQuickAction.collections => context.t.strings.collections.drawerLabel,
-    HomeQuickAction.aiSummary => context.t.strings.legacy.msg_ai_summary,
     HomeQuickAction.dailyReview => context.t.strings.legacy.msg_random_review,
     HomeQuickAction.explore => context.t.strings.legacy.msg_explore,
     HomeQuickAction.notifications => context.t.strings.legacy.msg_notifications,
@@ -145,7 +141,6 @@ IconData homeQuickActionIcon(HomeQuickAction action) {
     HomeQuickAction.none => Icons.visibility_off_outlined,
     HomeQuickAction.monthlyStats => Icons.insights,
     HomeQuickAction.collections => Icons.auto_stories_rounded,
-    HomeQuickAction.aiSummary => Icons.auto_awesome,
     HomeQuickAction.dailyReview => Icons.explore,
     HomeQuickAction.explore => Icons.public,
     HomeQuickAction.notifications => Icons.notifications_none,
@@ -162,8 +157,6 @@ Color homeQuickActionIconColor(HomeQuickAction action, {required bool isDark}) {
       isDark ? const Color(0xFFFF8A7A) : const Color(0xFFCC5C4C),
     HomeQuickAction.collections =>
       isDark ? const Color(0xFF8EC5FF) : const Color(0xFF2563EB),
-    HomeQuickAction.aiSummary =>
-      isDark ? MemoFlowPalette.aiChipBlueDark : MemoFlowPalette.aiChipBlueLight,
     HomeQuickAction.dailyReview =>
       isDark
           ? MemoFlowPalette.reviewChipOrangeDark

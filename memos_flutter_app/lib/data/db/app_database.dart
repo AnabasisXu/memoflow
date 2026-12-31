@@ -9,7 +9,6 @@ import '../../core/memo_search_document_builder.dart';
 import '../../core/tags.dart';
 import 'db_write_protocol.dart';
 import 'desktop_db_write_gateway.dart';
-import 'ai_db_persistence.dart';
 import 'app_database_write_dao.dart';
 import 'collection_db_persistence.dart';
 import 'compose_draft_db_persistence.dart';
@@ -45,7 +44,7 @@ class AppDatabase {
   final DesktopDbWriteGateway? _writeGateway;
   late final AppDatabaseWriteDao _writeDao = AppDatabaseWriteDao(db: this);
   static const Object _displayTimeUnspecified = Object();
-  static const _dbVersion = 32;
+  static const _dbVersion = 33;
   static const int outboxStatePending = 0;
   static const int outboxStateRunning = 1;
   static const int outboxStateRetry = 2;
@@ -111,7 +110,6 @@ class AppDatabase {
 
           await CollectionDbPersistence.ensureTables(db);
           await RssDbPersistence.ensureTables(db);
-          await AiDbPersistence.ensureTables(db);
 
           await _ensureStatsPersistenceTables(db, rebuild: true);
           await MemoSearchDbPersistence.ensureFts(db, rebuild: true);
@@ -158,12 +156,6 @@ class AppDatabase {
             await _backfillTagsFromMemos(db);
             await _ensureStatsPersistenceTables(db, rebuild: true);
           }
-          if (oldVersion < 14) {
-            await AiDbPersistence.ensureTables(db);
-          }
-          if (oldVersion < 15) {
-            await AiDbPersistence.ensureAnalysisTaskIncludePublicColumn(db);
-          }
           if (oldVersion < 16) {
             await MemoLifecycleDbPersistence.ensureMemoDeleteTombstoneTable(db);
           }
@@ -198,10 +190,6 @@ class AppDatabase {
           if (oldVersion < 25) {
             await MemoAuxiliaryDbPersistence.ensureMemoClipCardsTable(db);
           }
-          if (oldVersion < 26) {
-            await AiDbPersistence.ensureTables(db);
-            await AiDbPersistence.ensureAnalysisTaskTemplateColumns(db);
-          }
           if (oldVersion < 27) {
             await MemoSearchDbPersistence.ensureIndex(db, rebuild: true);
           }
@@ -219,6 +207,9 @@ class AppDatabase {
           }
           if (oldVersion < 32) {
             await CollectionDbPersistence.ensureArticleFlowProgressTable(db);
+          }
+          if (oldVersion < 33) {
+            await _dropAiTables(db);
           }
         },
         onOpen: (db) async {
@@ -252,6 +243,21 @@ class AppDatabase {
         return open();
       }
       rethrow;
+    }
+  }
+
+  static Future<void> _dropAiTables(Database db) async {
+    for (final table in const <String>[
+      'ai_analysis_evidences',
+      'ai_analysis_sections',
+      'ai_analysis_results',
+      'ai_analysis_tasks',
+      'ai_embeddings',
+      'ai_chunks',
+      'ai_index_jobs',
+      'ai_memo_policy',
+    ]) {
+      await db.execute('DROP TABLE IF EXISTS $table;');
     }
   }
 

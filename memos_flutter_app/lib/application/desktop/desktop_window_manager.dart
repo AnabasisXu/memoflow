@@ -26,8 +26,6 @@ import '../../data/models/local_library.dart';
 import '../../data/models/webdav_backup.dart';
 import '../../data/models/webdav_settings.dart';
 import '../../state/memos/app_bootstrap_adapter_provider.dart';
-import '../../state/review/ai_analysis_provider.dart';
-import '../../state/settings/ai_settings_provider.dart';
 import '../../state/settings/device_preferences_provider.dart';
 import '../../state/settings/workspace_preferences_provider.dart';
 import '../../state/sync/sync_coordinator_provider.dart';
@@ -465,22 +463,6 @@ class DesktopWindowManager {
           },
         );
         return librariesReloadOk && (!hasKey || (sessionReloadOk && setKeyOk));
-      case desktopMainReloadAiSettingsMethod:
-        final log = _bootstrapAdapter.readLogManager(_ref);
-        try {
-          if (!_isMounted()) return false;
-          await _ref.read(aiSettingsProvider.notifier).reloadFromStorage();
-          if (!_isMounted()) return false;
-          log.info('Desktop AI settings reload handled');
-          return true;
-        } catch (error, stackTrace) {
-          log.error(
-            'Desktop AI settings reload failed',
-            error: error,
-            stackTrace: stackTrace,
-          );
-          return false;
-        }
       case desktopMainReloadPreferencesMethod:
         final log = _bootstrapAdapter.readLogManager(_ref);
         try {
@@ -566,10 +548,6 @@ class DesktopWindowManager {
         tagRepositoryWriteCommandType =>
           await _ref
               .read(tagRepositoryProvider)
-              .executeWriteEnvelopeLocally(envelope),
-        aiAnalysisRepositoryWriteCommandType =>
-          await _ref
-              .read(aiAnalysisRepositoryProvider)
               .executeWriteEnvelopeLocally(envelope),
         _ => throw UnsupportedError(
           'Unsupported desktop db write command: ${envelope.commandType}',

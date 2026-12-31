@@ -12,7 +12,6 @@ import 'package:memos_flutter_app/core/desktop/window_chrome_safe_area.dart';
 import 'package:memos_flutter_app/core/memoflow_palette.dart';
 import 'package:memos_flutter_app/core/platform_layout.dart';
 import 'package:memos_flutter_app/core/theme_colors.dart';
-import 'package:memos_flutter_app/data/ai/ai_semantic_memo_search_service.dart';
 import 'package:memos_flutter_app/data/models/app_preferences.dart';
 import 'package:memos_flutter_app/data/models/attachment.dart';
 import 'package:memos_flutter_app/data/models/content_fingerprint.dart';
@@ -628,212 +627,6 @@ void main() {
     );
   });
 
-  testWidgets('keyword empty state offers explicit AI search CTA', (
-    tester,
-  ) async {
-    var aiSearchStarted = false;
-    final aiSearchText = t.strings.legacy.msg_ai_search_use_ai_search;
-
-    await tester.pumpWidget(
-      TranslationProvider(
-        child: MaterialApp(
-          locale: AppLocale.en.flutterLocale,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: _buildBodyScreen(
-            data: _buildBodyData(
-              searching: true,
-              query: _buildQueryState(searchQuery: 'what to eat'),
-            ),
-            onStartAiSearch: () => aiSearchStarted = true,
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text(aiSearchText), findsOneWidget);
-
-    await tester.tap(find.text(aiSearchText));
-    expect(aiSearchStarted, isTrue);
-  });
-
-  testWidgets('keyword results show optional AI search action', (tester) async {
-    var aiSearchStarted = false;
-    final aiSearchText = t.strings.legacy.msg_ai_search_use_for_related_memos;
-
-    await tester.pumpWidget(
-      TranslationProvider(
-        child: MaterialApp(
-          locale: AppLocale.en.flutterLocale,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: _buildBodyScreen(
-            data: _buildBodyData(
-              searching: true,
-              query: _buildQueryState(searchQuery: 'what to eat'),
-              visibleMemos: <LocalMemo>[_buildMemo('memo-1')],
-            ),
-            animatedItemBuilder: (_, index, _) => Text('memo item $index'),
-            onStartAiSearch: () => aiSearchStarted = true,
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text(aiSearchText), findsOneWidget);
-
-    await tester.tap(find.text(aiSearchText));
-    expect(aiSearchStarted, isTrue);
-  });
-
-  testWidgets('AI empty state keeps keyword search recoverable', (
-    tester,
-  ) async {
-    var aiSearchStopped = false;
-    final noMatchesText = t.strings.legacy.msg_ai_search_no_matches;
-    final backToKeywordText =
-        t.strings.legacy.msg_ai_search_back_to_keyword_search;
-
-    await tester.pumpWidget(
-      TranslationProvider(
-        child: MaterialApp(
-          locale: AppLocale.en.flutterLocale,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: _buildBodyScreen(
-            data: _buildBodyData(
-              searching: true,
-              query: _buildQueryState(
-                searchQuery: 'what to eat',
-                useAiSearch: true,
-              ),
-            ),
-            onStopAiSearch: () => aiSearchStopped = true,
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text(noMatchesText), findsOneWidget);
-    expect(find.text(backToKeywordText), findsOneWidget);
-
-    await tester.tap(find.text(backToKeywordText));
-    expect(aiSearchStopped, isTrue);
-  });
-
-  testWidgets('AI results and configuration errors are labeled', (
-    tester,
-  ) async {
-    final aiResultsText = t.strings.legacy.msg_ai_search_results_label;
-    final keywordText = t.strings.legacy.msg_ai_search_keyword;
-    final needsEmbeddingText =
-        t.strings.legacy.msg_ai_search_needs_embedding_model;
-
-    await tester.pumpWidget(
-      TranslationProvider(
-        child: MaterialApp(
-          locale: AppLocale.en.flutterLocale,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: _buildBodyScreen(
-            data: _buildBodyData(
-              searching: true,
-              query: _buildQueryState(
-                searchQuery: 'what to eat',
-                useAiSearch: true,
-              ),
-              visibleMemos: <LocalMemo>[_buildMemo('memo-1')],
-            ),
-            animatedItemBuilder: (_, index, _) => Text('memo item $index'),
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text(aiResultsText), findsOneWidget);
-    expect(find.text(keywordText), findsOneWidget);
-
-    await tester.pumpWidget(
-      TranslationProvider(
-        child: MaterialApp(
-          locale: AppLocale.en.flutterLocale,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: _buildBodyScreen(
-            data: _buildBodyData(
-              searching: true,
-              query: _buildQueryState(
-                searchQuery: 'what to eat',
-                useAiSearch: true,
-              ),
-              memosError: const AiSemanticMemoSearchConfigurationException(
-                'missing embedding config',
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text(needsEmbeddingText), findsOneWidget);
-  });
-
-  testWidgets('AI search CTA follows active locale', (tester) async {
-    LocaleSettings.setLocale(AppLocale.zhHans);
-    final localizedAiSearchText = t.strings.legacy.msg_ai_search_use_ai_search;
-    final englishAiSearchText =
-        AppLocale.en.translations.strings.legacy.msg_ai_search_use_ai_search;
-
-    await tester.pumpWidget(
-      TranslationProvider(
-        child: MaterialApp(
-          locale: AppLocale.zhHans.flutterLocale,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: _buildBodyScreen(
-            data: _buildBodyData(
-              searching: true,
-              query: _buildQueryState(searchQuery: 'what to eat'),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    expect(localizedAiSearchText, isNot(englishAiSearchText));
-    expect(find.text(localizedAiSearchText), findsOneWidget);
-    expect(find.text(englishAiSearchText), findsNothing);
-  });
-
-  test('AI search UI copy is not hard-coded in memo list UI', () {
-    final source = [
-      File('lib/features/memos/widgets/memos_list_screen_body.dart'),
-      File('lib/features/memos/memos_list_screen.dart'),
-    ].map((file) => file.readAsStringSync()).join('\n');
-    final hardCodedPhrases = <String>[
-      'AI search is looking for related memos',
-      'Indexing, embedding, and ranking local notes for this query.',
-      'AI search needs an embedding model',
-      'AI search failed',
-      'Configure an embedding model in AI settings, then try again.',
-      'Back to keyword search',
-      'No AI matches found',
-      'Keyword search is still available for exact text matches.',
-      'Try AI search to find semantically related memos.',
-      'Use AI search',
-      'AI semantic results',
-      'Use AI search for related memos',
-      'Build AI search index?',
-      'AI search needs to index eligible memo chunks first.',
-      'Estimated indexing tokens:',
-      'Continue with AI search',
-    ];
-
-    for (final phrase in hardCodedPhrases) {
-      expect(source, isNot(contains("'$phrase'")));
-      expect(source, isNot(contains('"$phrase"')));
-    }
-  });
 }
 
 const _drawerSwipeMemoCardKey = ValueKey<String>('drawer-swipe-memo-card');
@@ -934,8 +727,6 @@ Widget _buildBodyScreen({
   MemosListAnimatedItemBuilder? animatedItemBuilder,
   ValueListenable<bool>? showBackToTopListenable,
   ValueListenable<MemosListFloatingCollapseState>? floatingCollapseListenable,
-  VoidCallback? onStartAiSearch,
-  VoidCallback? onStopAiSearch,
   Widget? desktopPreviewPane,
   Widget? desktopPrimaryContentOverride,
   DesktopDrawerPanelBuilder? desktopDrawerPanelBuilder,
@@ -981,8 +772,6 @@ Widget _buildBodyScreen({
     floatingCollapseListenable: resolvedFloatingCollapseListenable,
     onCloseSearch: () {},
     onOpenSearch: () {},
-    onStartAiSearch: onStartAiSearch ?? () {},
-    onStopAiSearch: onStopAiSearch ?? () {},
     onToggleDesktopHeaderSearch: () {},
     onToggleQuickSearchKind: (_) {},
     onDismissGuide: () {},
@@ -1178,7 +967,6 @@ MemosListDesktopPresentation _buildDesktopPresentation({
 
 MemosListScreenQueryState _buildQueryState({
   String searchQuery = '',
-  bool useAiSearch = false,
 }) {
   final baseQuery = (
     searchQuery: searchQuery,
@@ -1190,15 +978,6 @@ MemosListScreenQueryState _buildQueryState({
     sortOrder: MemoSortOrder.createDesc,
     pageSize: 20,
   );
-  final aiQuery = (
-    searchQuery: searchQuery,
-    state: 'NORMAL',
-    tag: null,
-    startTimeSec: null,
-    endTimeSecExclusive: null,
-    advancedFilters: AdvancedSearchFilters.empty,
-    pageSize: 20,
-  );
   return MemosListScreenQueryState(
     searchQuery: searchQuery,
     resolvedTag: null,
@@ -1208,20 +987,16 @@ MemosListScreenQueryState _buildQueryState({
     useShortcutFilter: false,
     selectedQuickSearchKind: null,
     useQuickSearch: false,
-    useAiSearch: useAiSearch,
-    useRemoteSearch: searchQuery.trim().isNotEmpty && !useAiSearch,
+    useRemoteSearch: searchQuery.trim().isNotEmpty,
     startTimeSec: null,
     endTimeSecExclusive: null,
     baseQuery: baseQuery,
     shortcutQuery: null,
     quickSearchQuery: null,
-    aiSearchQuery: useAiSearch ? aiQuery : null,
-    sourceKind: useAiSearch
-        ? MemosListMemoSourceKind.aiSearch
-        : searchQuery.trim().isNotEmpty
+    sourceKind: searchQuery.trim().isNotEmpty
         ? MemosListMemoSourceKind.remoteSearch
         : MemosListMemoSourceKind.stream,
-    queryKey: 'test-${useAiSearch ? 'ai' : 'keyword'}-$searchQuery',
+    queryKey: 'test-keyword-$searchQuery',
     showSearchLanding: false,
     enableHomeSort: false,
   );
@@ -1253,13 +1028,6 @@ List<HomeQuickActionChipData> _buildQuickActions() {
       icon: Icons.insights,
       label: 'Monthly stats',
       iconColor: Colors.blue,
-      onPressed: () {},
-    ),
-    HomeQuickActionChipData(
-      action: HomeQuickAction.aiSummary,
-      icon: Icons.auto_awesome,
-      label: 'AI Summary',
-      iconColor: Colors.purple,
       onPressed: () {},
     ),
     HomeQuickActionChipData(

@@ -7,7 +7,6 @@ enum HomeRootDestination {
   explore,
   dailyReview,
   settings,
-  aiSummary,
   draftBox,
   resources,
   archived,

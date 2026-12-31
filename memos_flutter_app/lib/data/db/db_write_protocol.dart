@@ -1,6 +1,5 @@
 const String appDatabaseWriteCommandType = 'app_database';
 const String tagRepositoryWriteCommandType = 'tag_repository';
-const String aiAnalysisRepositoryWriteCommandType = 'ai_analysis_repository';
 
 class DbWriteEnvelope {
   const DbWriteEnvelope({

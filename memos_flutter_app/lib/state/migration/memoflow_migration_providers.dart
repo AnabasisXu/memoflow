@@ -19,7 +19,6 @@ import '../../data/models/app_preferences.dart';
 import '../../data/models/device_preferences.dart';
 import '../../data/models/workspace_preferences.dart';
 import '../attachments/queued_attachment_stager_provider.dart';
-import '../settings/ai_settings_provider.dart';
 import '../settings/app_lock_provider.dart';
 import '../settings/device_preferences_provider.dart';
 import '../settings/image_bed_settings_provider.dart';
@@ -52,11 +51,6 @@ class RiverpodConfigTransferLocalAdapter implements ConfigTransferLocalAdapter {
     final bundle = ConfigTransferBundle(
       preferences: configTypes.contains(MemoFlowMigrationConfigType.preferences)
           ? _preferencesFilter.extractTransferable(prefs)
-          : null,
-      aiSettings: configTypes.contains(MemoFlowMigrationConfigType.aiSettings)
-          ? await _ref
-                .read(aiSettingsRepositoryProvider)
-                .read(language: prefs.language)
           : null,
       reminderSettings:
           configTypes.contains(MemoFlowMigrationConfigType.reminderSettings)
@@ -94,13 +88,6 @@ class RiverpodConfigTransferLocalAdapter implements ConfigTransferLocalAdapter {
           : null,
     );
     return bundle;
-  }
-
-  @override
-  Future<void> applyAiSettings(settings) async {
-    await _ref
-        .read(aiSettingsProvider.notifier)
-        .setAll(settings, triggerSync: false);
   }
 
   @override

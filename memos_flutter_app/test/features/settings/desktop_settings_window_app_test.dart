@@ -35,10 +35,7 @@ import 'package:memos_flutter_app/data/models/webdav_backup.dart';
 import 'package:memos_flutter_app/data/models/webdav_export_status.dart';
 import 'package:memos_flutter_app/data/models/webdav_settings.dart';
 import 'package:memos_flutter_app/data/models/webdav_sync_meta.dart';
-import 'package:memos_flutter_app/data/repositories/ai_settings_repository.dart';
 import 'package:memos_flutter_app/data/repositories/local_library_repository.dart';
-import 'package:memos_flutter_app/features/review/ai_insight_prompt_editor_screen.dart';
-import 'package:memos_flutter_app/features/settings/ai_settings_screen.dart';
 import 'package:memos_flutter_app/features/settings/desktop_shortcuts_overview_screen.dart';
 import 'package:memos_flutter_app/features/settings/desktop_shortcuts_settings_screen.dart';
 import 'package:memos_flutter_app/features/settings/desktop_settings_screen.dart';
@@ -48,7 +45,6 @@ import 'package:memos_flutter_app/features/settings/location_settings_screen.dar
 import 'package:memos_flutter_app/features/settings/memo_toolbar_settings_screen.dart';
 import 'package:memos_flutter_app/features/settings/self_repair_screen.dart';
 import 'package:memos_flutter_app/features/settings/support_memoflow_screen.dart';
-import 'package:memos_flutter_app/state/settings/ai_settings_provider.dart';
 import 'package:memos_flutter_app/state/settings/preferences_provider.dart';
 import 'package:memos_flutter_app/state/sync/sync_coordinator_provider.dart';
 import 'package:memos_flutter_app/state/system/database_provider.dart';
@@ -198,23 +194,6 @@ class _TestLocalLibraryRepository extends LocalLibraryRepository {
   @override
   Future<void> clear() async {
     _state = const LocalLibraryState(libraries: []);
-  }
-}
-
-class _MemoryAiSettingsRepository extends AiSettingsRepository {
-  _MemoryAiSettingsRepository(this._value)
-    : super(const FlutterSecureStorage(), accountKey: 'test-account');
-
-  AiSettings _value;
-
-  @override
-  Future<AiSettings> read({AppLanguage language = AppLanguage.en}) async {
-    return _value;
-  }
-
-  @override
-  Future<void> write(AiSettings settings) async {
-    _value = settings;
   }
 }
 
@@ -785,168 +764,6 @@ void main() {
       expect(find.text('Desktop settings'), findsNothing);
       expect(find.byType(DesktopSettingsScreen), findsNothing);
       expect(find.byType(DesktopShortcutsSettingsScreen), findsNothing);
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
-    }
-  });
-
-  testWidgets('initial AI target opens the AI settings pane', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    try {
-      final sessionController = _TestSessionController();
-      final aiRepo = _MemoryAiSettingsRepository(
-        AiSettings.defaultsFor(AppLanguage.en),
-      );
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(_multiWindowEventChannel, (call) async {
-            switch (call.method) {
-              case 'desktop.quickInput.ping':
-              case 'desktop.settings.ping':
-              case 'desktop.subWindow.visibility':
-                return true;
-              case 'desktop.main.getWorkspaceSnapshot':
-                return <String, dynamic>{
-                  'currentKey': null,
-                  'hasCurrentAccount': false,
-                  'hasLocalLibrary': false,
-                };
-            }
-            return true;
-          });
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            appSessionProvider.overrideWith((ref) => sessionController),
-            appPreferencesProvider.overrideWith(
-              (ref) => _TestAppPreferencesController(ref),
-            ),
-            aiSettingsRepositoryProvider.overrideWith((ref) => aiRepo),
-          ],
-          child: const DesktopSettingsWindowApp(
-            windowId: 7,
-            initialTarget: DesktopSettingsWindowTarget.ai,
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(find.byType(AiSettingsScreen), findsOneWidget);
-      expect(find.text('AI Settings'), findsWidgets);
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
-    }
-  });
-
-  testWidgets('runtime AI target switches an existing settings window pane', (
-    tester,
-  ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    try {
-      final sessionController = _TestSessionController();
-      final aiRepo = _MemoryAiSettingsRepository(
-        AiSettings.defaultsFor(AppLanguage.en),
-      );
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(_multiWindowEventChannel, (call) async {
-            switch (call.method) {
-              case 'desktop.quickInput.ping':
-              case 'desktop.settings.ping':
-              case 'desktop.subWindow.visibility':
-                return true;
-              case 'desktop.main.getWorkspaceSnapshot':
-                return <String, dynamic>{
-                  'currentKey': null,
-                  'hasCurrentAccount': false,
-                  'hasLocalLibrary': false,
-                };
-            }
-            return true;
-          });
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            appSessionProvider.overrideWith((ref) => sessionController),
-            appPreferencesProvider.overrideWith(
-              (ref) => _TestAppPreferencesController(ref),
-            ),
-            aiSettingsRepositoryProvider.overrideWith((ref) => aiRepo),
-          ],
-          child: const DesktopSettingsWindowApp(windowId: 7),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(find.byType(AiSettingsScreen), findsNothing);
-      expect(find.text('Account & Security'), findsWidgets);
-
-      final accepted = await _dispatchIncomingMultiWindowMethod(
-        desktopSettingsOpenTargetMethod,
-        arguments: DesktopSettingsWindowTarget.ai.toJson(),
-      );
-      await tester.pumpAndSettle();
-
-      expect(accepted, isTrue);
-      expect(find.byType(AiSettingsScreen), findsOneWidget);
-      expect(find.text('AI Settings'), findsWidgets);
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
-    }
-  });
-
-  testWidgets('quick prompts target opens persistent custom template editor', (
-    tester,
-  ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    try {
-      final sessionController = _TestSessionController();
-      final aiRepo = _MemoryAiSettingsRepository(
-        AiSettings.defaultsFor(AppLanguage.en),
-      );
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(_multiWindowEventChannel, (call) async {
-            switch (call.method) {
-              case 'desktop.quickInput.ping':
-              case 'desktop.settings.ping':
-              case 'desktop.subWindow.visibility':
-                return true;
-              case 'desktop.main.getWorkspaceSnapshot':
-                return <String, dynamic>{
-                  'currentKey': null,
-                  'hasCurrentAccount': false,
-                  'hasLocalLibrary': false,
-                };
-            }
-            return true;
-          });
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            appSessionProvider.overrideWith((ref) => sessionController),
-            appPreferencesProvider.overrideWith(
-              (ref) => _TestAppPreferencesController(ref),
-            ),
-            aiSettingsRepositoryProvider.overrideWith((ref) => aiRepo),
-          ],
-          child: const DesktopSettingsWindowApp(
-            windowId: 7,
-            initialTarget: DesktopSettingsWindowTarget.quickPrompts,
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pumpAndSettle(const Duration(milliseconds: 400));
-
-      final screen = tester.widget<AiInsightPromptEditorScreen>(
-        find.byType(AiInsightPromptEditorScreen),
-      );
-      expect(screen.customTemplateMode, isTrue);
-      expect(screen.templateId, isNull);
-      expect(find.text('New Custom Template'), findsWidgets);
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
@@ -1842,7 +1659,7 @@ void main() {
         'requestId': 'prompt-request-2',
         'sessionId': 'prompt-session-2',
         'configTypes': <String>[
-          WebDavBackupConfigType.aiSettings.name,
+          WebDavBackupConfigType.imageBedSettings.name,
           WebDavBackupConfigType.webdavSettings.name,
         ],
       },
@@ -1860,7 +1677,7 @@ void main() {
     expect(
       selected.map((item) => item.name),
       containsAll(<String>[
-        WebDavBackupConfigType.aiSettings.name,
+        WebDavBackupConfigType.imageBedSettings.name,
         WebDavBackupConfigType.webdavSettings.name,
       ]),
     );

@@ -9,7 +9,6 @@ import 'app_drawer_destination_builder.dart';
 import '../memos/draft_box_navigation_screen.dart';
 import '../memos/memos_list_screen.dart';
 import '../resources/resources_screen.dart';
-import '../review/ai_summary_screen.dart';
 import '../review/daily_review_screen.dart';
 import '../settings/settings_screen.dart';
 import 'desktop_home_inline_compose_resize_capability.dart';
@@ -68,12 +67,6 @@ const List<HomeRootDestinationDefinition> kHomeRootDestinationDefinitions = [
     drawerDestination: AppDrawerDestination.settings,
     icon: Icons.settings_outlined,
     labelBuilder: _settingsLabel,
-  ),
-  HomeRootDestinationDefinition(
-    destination: HomeRootDestination.aiSummary,
-    drawerDestination: AppDrawerDestination.aiSummary,
-    icon: Icons.auto_awesome,
-    labelBuilder: _aiSummaryLabel,
   ),
   HomeRootDestinationDefinition(
     destination: HomeRootDestination.draftBox,
@@ -181,11 +174,6 @@ Widget buildHomeRootScreen({
         presentation: presentation,
         embeddedNavigationHost: navigationHost,
       );
-    case HomeRootDestination.aiSummary:
-      return AiSummaryScreen(
-        presentation: presentation,
-        embeddedNavigationHost: navigationHost,
-      );
     case HomeRootDestination.draftBox:
       return shouldUseDesktopHomeUtilityDestination(
             context: context,
@@ -236,9 +224,6 @@ String _dailyReviewLabel(BuildContext context) =>
 
 String _settingsLabel(BuildContext context) =>
     context.t.strings.legacy.msg_settings;
-
-String _aiSummaryLabel(BuildContext context) =>
-    context.t.strings.legacy.msg_ai_summary;
 
 String _draftBoxLabel(BuildContext context) =>
     context.t.strings.legacy.msg_draft_box_title;

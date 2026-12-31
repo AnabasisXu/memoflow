@@ -11,7 +11,6 @@ import '../memos/memos_list_screen.dart';
 import '../memos/recycle_bin_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../resources/resources_screen.dart';
-import '../review/ai_summary_screen.dart';
 import '../review/daily_review_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stats/stats_screen.dart';
@@ -202,10 +201,6 @@ Widget buildDrawerDestinationScreen({
       embeddedNavigationHost: navigationHost,
     ),
     AppDrawerDestination.dailyReview => DailyReviewScreen(
-      presentation: presentation,
-      embeddedNavigationHost: navigationHost,
-    ),
-    AppDrawerDestination.aiSummary => AiSummaryScreen(
       presentation: presentation,
       embeddedNavigationHost: navigationHost,
     ),

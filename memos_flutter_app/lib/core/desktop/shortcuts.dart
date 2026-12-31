@@ -6,8 +6,18 @@ bool isDesktopShortcutTargetPlatform([TargetPlatform? platform]) {
   return value == TargetPlatform.windows || value == TargetPlatform.macOS;
 }
 
+bool isKeyboardShortcutTargetPlatform([TargetPlatform? platform]) {
+  final value = platform ?? defaultTargetPlatform;
+  return isDesktopShortcutTargetPlatform(value) ||
+      value == TargetPlatform.android;
+}
+
 bool isDesktopShortcutEnabled() {
   return !kIsWeb && isDesktopShortcutTargetPlatform();
+}
+
+bool isKeyboardShortcutEnabled() {
+  return !kIsWeb && isKeyboardShortcutTargetPlatform();
 }
 
 bool isPrimaryShortcutModifierPressed(Set<LogicalKeyboardKey> pressedKeys) {
@@ -117,6 +127,13 @@ List<DesktopShortcutAction> desktopShortcutGlobalActionsForPlatform([
   TargetPlatform? platform,
 ]) {
   final value = platform ?? defaultTargetPlatform;
+  if (value == TargetPlatform.android) {
+    return <DesktopShortcutAction>[
+      for (final action in desktopShortcutGlobalActions)
+        if (action != DesktopShortcutAction.toggleFlomo) action,
+      ...desktopShortcutWindowsGlobalActions,
+    ];
+  }
   if (value != TargetPlatform.windows) {
     return desktopShortcutGlobalActions;
   }

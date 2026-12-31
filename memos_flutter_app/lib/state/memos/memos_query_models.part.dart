@@ -70,12 +70,3 @@ typedef QuickSearchMemosQuery = ({
   int pageSize,
 });
 
-typedef AiSearchMemosQuery = ({
-  String searchQuery,
-  String state,
-  String? tag,
-  int? startTimeSec,
-  int? endTimeSecExclusive,
-  AdvancedSearchFilters advancedFilters,
-  int pageSize,
-});

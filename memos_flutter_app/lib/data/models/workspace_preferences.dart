@@ -17,17 +17,15 @@ class WorkspacePreferences {
     defaultUseLegacyApi: true,
     showDrawerExplore: true,
     showDrawerDailyReview: true,
-    showDrawerAiSummary: true,
     showDrawerCollections: true,
     showDrawerDraftBox: true,
     showDrawerResources: true,
     showDrawerArchive: true,
     tagListMode: TagListMode.all,
     homeQuickActionPrimary: HomeQuickAction.monthlyStats,
-    homeQuickActionSecondary: HomeQuickAction.aiSummary,
-    homeQuickActionTertiary: HomeQuickAction.dailyReview,
+    homeQuickActionSecondary: HomeQuickAction.dailyReview,
+    homeQuickActionTertiary: HomeQuickAction.collections,
     homeNavigationPreferences: HomeNavigationPreferences.defaults,
-    aiSummaryAllowPrivateMemos: false,
     memoToolbarPreferences: MemoToolbarPreferences.defaults,
     themeColorOverride: null,
     customThemeOverride: null,
@@ -41,7 +39,6 @@ class WorkspacePreferences {
     required this.defaultUseLegacyApi,
     required this.showDrawerExplore,
     required this.showDrawerDailyReview,
-    required this.showDrawerAiSummary,
     required this.showDrawerCollections,
     required this.showDrawerDraftBox,
     required this.showDrawerResources,
@@ -51,7 +48,6 @@ class WorkspacePreferences {
     required this.homeQuickActionSecondary,
     required this.homeQuickActionTertiary,
     required this.homeNavigationPreferences,
-    required this.aiSummaryAllowPrivateMemos,
     required this.memoToolbarPreferences,
     required this.themeColorOverride,
     required this.customThemeOverride,
@@ -65,7 +61,6 @@ class WorkspacePreferences {
   final bool defaultUseLegacyApi;
   final bool showDrawerExplore;
   final bool showDrawerDailyReview;
-  final bool showDrawerAiSummary;
   final bool showDrawerCollections;
   final bool showDrawerDraftBox;
   final bool showDrawerResources;
@@ -75,7 +70,6 @@ class WorkspacePreferences {
   final HomeQuickAction homeQuickActionSecondary;
   final HomeQuickAction homeQuickActionTertiary;
   final HomeNavigationPreferences homeNavigationPreferences;
-  final bool aiSummaryAllowPrivateMemos;
   final MemoToolbarPreferences memoToolbarPreferences;
   final AppThemeColor? themeColorOverride;
   final CustomThemeSettings? customThemeOverride;
@@ -88,7 +82,6 @@ class WorkspacePreferences {
     'defaultUseLegacyApi': defaultUseLegacyApi,
     'showDrawerExplore': showDrawerExplore,
     'showDrawerDailyReview': showDrawerDailyReview,
-    'showDrawerAiSummary': showDrawerAiSummary,
     'showDrawerCollections': showDrawerCollections,
     'showDrawerDraftBox': showDrawerDraftBox,
     'showDrawerResources': showDrawerResources,
@@ -98,7 +91,6 @@ class WorkspacePreferences {
     'homeQuickActionSecondary': homeQuickActionSecondary.name,
     'homeQuickActionTertiary': homeQuickActionTertiary.name,
     'homeNavigationPreferences': homeNavigationPreferences.toJson(),
-    'aiSummaryAllowPrivateMemos': aiSummaryAllowPrivateMemos,
     'memoToolbarPreferences': memoToolbarPreferences.toJson(),
     'themeColorOverride': themeColorOverride?.name,
     'customThemeOverride': customThemeOverride?.toJson(),
@@ -114,7 +106,6 @@ class WorkspacePreferences {
       'useLegacyApi': json['defaultUseLegacyApi'],
       'showDrawerExplore': json['showDrawerExplore'],
       'showDrawerDailyReview': json['showDrawerDailyReview'],
-      'showDrawerAiSummary': json['showDrawerAiSummary'],
       'showDrawerCollections': json['showDrawerCollections'],
       'showDrawerDraftBox': json['showDrawerDraftBox'],
       'showDrawerResources': json['showDrawerResources'],
@@ -122,7 +113,6 @@ class WorkspacePreferences {
       'homeQuickActionPrimary': json['homeQuickActionPrimary'],
       'homeQuickActionSecondary': json['homeQuickActionSecondary'],
       'homeQuickActionTertiary': json['homeQuickActionTertiary'],
-      'aiSummaryAllowPrivateMemos': json['aiSummaryAllowPrivateMemos'],
       'memoToolbarPreferences': json['memoToolbarPreferences'],
     });
     final themeColorOverride = () {
@@ -171,7 +161,6 @@ class WorkspacePreferences {
       defaultUseLegacyApi: legacy.useLegacyApi,
       showDrawerExplore: legacy.showDrawerExplore,
       showDrawerDailyReview: legacy.showDrawerDailyReview,
-      showDrawerAiSummary: legacy.showDrawerAiSummary,
       showDrawerCollections:
           WorkspacePreferences.defaults.showDrawerCollections,
       showDrawerDraftBox: legacy.showDrawerDraftBox,
@@ -183,7 +172,6 @@ class WorkspacePreferences {
       homeQuickActionTertiary: legacy.homeQuickActionTertiary,
       homeNavigationPreferences:
           homeNavigationPreferences ?? HomeNavigationPreferences.defaults,
-      aiSummaryAllowPrivateMemos: legacy.aiSummaryAllowPrivateMemos,
       memoToolbarPreferences: legacy.memoToolbarPreferences,
       themeColorOverride:
           themeColorOverride ??
@@ -209,14 +197,12 @@ class WorkspacePreferences {
       useLegacyApi: defaultUseLegacyApi,
       showDrawerExplore: showDrawerExplore,
       showDrawerDailyReview: showDrawerDailyReview,
-      showDrawerAiSummary: showDrawerAiSummary,
       showDrawerDraftBox: showDrawerDraftBox,
       showDrawerResources: showDrawerResources,
       showDrawerArchive: showDrawerArchive,
       homeQuickActionPrimary: homeQuickActionPrimary,
       homeQuickActionSecondary: homeQuickActionSecondary,
       homeQuickActionTertiary: homeQuickActionTertiary,
-      aiSummaryAllowPrivateMemos: aiSummaryAllowPrivateMemos,
       memoToolbarPreferences: memoToolbarPreferences,
       accountThemeColors: hasKey && themeColorOverride != null
           ? {normalizedKey: themeColorOverride!}
@@ -236,7 +222,6 @@ class WorkspacePreferences {
     bool? defaultUseLegacyApi,
     bool? showDrawerExplore,
     bool? showDrawerDailyReview,
-    bool? showDrawerAiSummary,
     bool? showDrawerCollections,
     bool? showDrawerDraftBox,
     bool? showDrawerResources,
@@ -246,7 +231,6 @@ class WorkspacePreferences {
     HomeQuickAction? homeQuickActionSecondary,
     HomeQuickAction? homeQuickActionTertiary,
     HomeNavigationPreferences? homeNavigationPreferences,
-    bool? aiSummaryAllowPrivateMemos,
     MemoToolbarPreferences? memoToolbarPreferences,
     Object? themeColorOverride = _unset,
     Object? customThemeOverride = _unset,
@@ -264,7 +248,6 @@ class WorkspacePreferences {
       showDrawerExplore: showDrawerExplore ?? this.showDrawerExplore,
       showDrawerDailyReview:
           showDrawerDailyReview ?? this.showDrawerDailyReview,
-      showDrawerAiSummary: showDrawerAiSummary ?? this.showDrawerAiSummary,
       showDrawerCollections:
           showDrawerCollections ?? this.showDrawerCollections,
       showDrawerDraftBox: showDrawerDraftBox ?? this.showDrawerDraftBox,
@@ -279,8 +262,6 @@ class WorkspacePreferences {
           homeQuickActionTertiary ?? this.homeQuickActionTertiary,
       homeNavigationPreferences:
           homeNavigationPreferences ?? this.homeNavigationPreferences,
-      aiSummaryAllowPrivateMemos:
-          aiSummaryAllowPrivateMemos ?? this.aiSummaryAllowPrivateMemos,
       memoToolbarPreferences:
           memoToolbarPreferences ?? this.memoToolbarPreferences,
       themeColorOverride: identical(themeColorOverride, _unset)

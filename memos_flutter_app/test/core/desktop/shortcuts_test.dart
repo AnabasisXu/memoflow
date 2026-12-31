@@ -4,6 +4,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:memos_flutter_app/core/desktop/shortcuts.dart';
 
 void main() {
+  test('android enables hardware keyboard shortcuts', () {
+    expect(isKeyboardShortcutTargetPlatform(TargetPlatform.android), isTrue);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    expect(isKeyboardShortcutEnabled(), isTrue);
+  });
+
+  test('android global actions hide desktop-only toggle and include paging', () {
+    final actions = desktopShortcutGlobalActionsForPlatform(
+      TargetPlatform.android,
+    );
+
+    expect(actions, isNot(contains(DesktopShortcutAction.toggleFlomo)));
+    expect(actions, contains(DesktopShortcutAction.previousPage));
+    expect(actions, contains(DesktopShortcutAction.nextPage));
+    expect(actions, contains(DesktopShortcutAction.search));
+    expect(actions, contains(DesktopShortcutAction.quickInput));
+    expect(actions, contains(DesktopShortcutAction.quickRecord));
+  });
+
   test('windows global actions include paging shortcuts', () {
     final actions = desktopShortcutGlobalActionsForPlatform(
       TargetPlatform.windows,

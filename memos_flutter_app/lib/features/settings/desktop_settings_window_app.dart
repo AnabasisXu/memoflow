@@ -26,11 +26,9 @@ import '../../data/logs/webdav_backup_progress_tracker.dart';
 import '../../data/models/app_preferences.dart';
 import '../../data/models/device_preferences.dart';
 import '../../data/models/workspace_preferences.dart';
-import '../../data/repositories/ai_settings_repository.dart';
 import '../../i18n/strings.g.dart';
 import '../../platform/platform_target.dart';
 import '../../state/system/logging_provider.dart';
-import '../../state/settings/ai_settings_provider.dart';
 import '../../state/settings/device_preferences_provider.dart';
 import '../../state/settings/resolved_preferences_provider.dart';
 import '../../state/sync/sync_coordinator_provider.dart';
@@ -40,14 +38,11 @@ import '../../state/system/session_provider.dart';
 import '../../state/webdav/webdav_backup_provider.dart';
 import '../../data/models/local_library.dart';
 import '../../state/settings/workspace_preferences_provider.dart';
-import '../review/ai_insight_prompt_editor_screen.dart';
 import '../stats/stats_screen.dart';
 import '../import/import_flow_screens.dart';
 import '../updates/release_notes_screen.dart';
 import 'about_us_screen.dart';
 import 'account_security_screen.dart';
-import 'ai_provider_settings_screen.dart';
-import 'ai_settings_screen.dart';
 import 'api_plugins_screen.dart';
 import 'components_settings_screen.dart';
 import 'desktop_settings_screen.dart';
@@ -249,10 +244,8 @@ class _DesktopSettingsWindowScreenState
   Future<bool>? _mainWindowChannelProbe;
   ProviderSubscription<String?>? _sessionKeySub;
   ProviderSubscription<List<LocalLibrary>>? _localLibrariesSub;
-  ProviderSubscription<AiSettings>? _aiSettingsSub;
   ProviderSubscription<DevicePreferences>? _devicePreferencesSub;
   ProviderSubscription<WorkspacePreferences>? _workspacePreferencesSub;
-  Timer? _aiSettingsReloadDebounce;
   Timer? _preferencesReloadDebounce;
   DesktopSettingsWindowTarget? _settingsTargetRequest;
   bool _workspaceListenersBound = false;
@@ -282,10 +275,8 @@ class _DesktopSettingsWindowScreenState
     DesktopMultiWindow.setMethodHandler(null);
     _sessionKeySub?.close();
     _localLibrariesSub?.close();
-    _aiSettingsSub?.close();
     _devicePreferencesSub?.close();
     _workspacePreferencesSub?.close();
-    _aiSettingsReloadDebounce?.cancel();
     _preferencesReloadDebounce?.cancel();
     super.dispose();
   }
@@ -365,13 +356,6 @@ class _DesktopSettingsWindowScreenState
         unawaited(_notifyMainWindowWorkspaceChanged(reason: 'local_libraries'));
       },
     );
-    _aiSettingsSub = container.listen<AiSettings>(aiSettingsProvider, (
-      prev,
-      next,
-    ) {
-      if (prev == next) return;
-      _scheduleMainWindowAiSettingsReload();
-    });
     _devicePreferencesSub = container.listen<DevicePreferences>(
       devicePreferencesProvider,
       (prev, next) {
@@ -387,14 +371,6 @@ class _DesktopSettingsWindowScreenState
       },
     );
     _workspaceListenersBound = true;
-  }
-
-  void _scheduleMainWindowAiSettingsReload() {
-    _aiSettingsReloadDebounce?.cancel();
-    _aiSettingsReloadDebounce = Timer(const Duration(milliseconds: 150), () {
-      if (!mounted) return;
-      unawaited(_notifyMainWindowAiSettingsChanged());
-    });
   }
 
   void _scheduleMainWindowPreferencesReload() {
@@ -429,12 +405,6 @@ class _DesktopSettingsWindowScreenState
         args['currentKey'] = currentKey;
       }
       await _invokeMainWindowMethod(desktopMainReloadWorkspaceMethod, args);
-    } catch (_) {}
-  }
-
-  Future<void> _notifyMainWindowAiSettingsChanged() async {
-    try {
-      await _invokeMainWindowMethod(desktopMainReloadAiSettingsMethod);
     } catch (_) {}
   }
 
@@ -905,7 +875,6 @@ enum _DesktopSettingsPane {
   account,
   preferences,
   desktop,
-  ai,
   appLock,
   laboratory,
   components,
@@ -971,19 +940,6 @@ class _DesktopSettingsWorkbenchState extends State<_DesktopSettingsWorkbench> {
     if (target == null) return;
     _appliedTargetRequestToken = widget.targetRequestToken;
     switch (target) {
-      case DesktopSettingsWindowTarget.ai:
-        _pane = _DesktopSettingsPane.ai;
-        _paneNavigatorKey = GlobalKey<NavigatorState>();
-        _pendingTargetRouteBuilder = null;
-      case DesktopSettingsWindowTarget.aiProvider:
-        _pane = _DesktopSettingsPane.ai;
-        _paneNavigatorKey = GlobalKey<NavigatorState>();
-        _pendingTargetRouteBuilder = (_) => const AiProviderSettingsScreen();
-      case DesktopSettingsWindowTarget.quickPrompts:
-        _pane = _DesktopSettingsPane.ai;
-        _paneNavigatorKey = GlobalKey<NavigatorState>();
-        _pendingTargetRouteBuilder = (_) =>
-            const AiInsightPromptEditorScreen.custom();
       case DesktopSettingsWindowTarget.desktopShortcuts:
         if (!_currentRuntimeSupportsDesktopSettings) {
           _pane = _DesktopSettingsPane.account;
@@ -1202,11 +1158,6 @@ class _DesktopSettingsWorkbenchState extends State<_DesktopSettingsWorkbench> {
           icon: Icons.devices_outlined,
           label: context.t.strings.legacy.msg_desktop_settings,
         ),
-      _DesktopPaneItem(
-        pane: _DesktopSettingsPane.ai,
-        icon: Icons.smart_toy_outlined,
-        label: context.t.strings.legacy.msg_ai_settings,
-      ),
       _DesktopPaneItem(
         pane: _DesktopSettingsPane.appLock,
         icon: Icons.lock_outline,
@@ -1436,7 +1387,6 @@ class _DesktopPaneContent extends StatelessWidget {
       _DesktopSettingsPane.desktop => const DesktopSettingsScreen(
         showBackButton: false,
       ),
-      _DesktopSettingsPane.ai => const AiSettingsScreen(showBackButton: false),
       _DesktopSettingsPane.appLock => const PasswordLockScreen(
         showBackButton: false,
       ),

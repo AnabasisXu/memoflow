@@ -353,14 +353,14 @@ class _NoteInputSheetState extends ConsumerState<NoteInputSheet> {
         _applyDefaultVisibility(next);
       },
     );
-    if (isDesktopShortcutEnabled()) {
+    if (isKeyboardShortcutEnabled()) {
       HardwareKeyboard.instance.addHandler(_handleDesktopEditorShortcuts);
     }
   }
 
   @override
   void dispose() {
-    if (isDesktopShortcutEnabled()) {
+    if (isKeyboardShortcutEnabled()) {
       HardwareKeyboard.instance.removeHandler(_handleDesktopEditorShortcuts);
     }
     _draftTimer?.cancel();
@@ -1155,7 +1155,7 @@ class _NoteInputSheetState extends ConsumerState<NoteInputSheet> {
   }
 
   bool _handleDesktopEditorShortcuts(KeyEvent event) {
-    if (!mounted || !isDesktopShortcutEnabled()) return false;
+    if (!mounted || !isKeyboardShortcutEnabled()) return false;
     final route = ModalRoute.of(context);
     if (route != null && !route.isCurrent) return false;
     if (!_editorFocusNode.hasFocus || _busy || event is! KeyDownEvent) {

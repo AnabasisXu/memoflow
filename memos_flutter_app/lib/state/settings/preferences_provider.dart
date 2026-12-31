@@ -405,8 +405,6 @@ class AppPreferencesController extends StateNotifier<AppPreferences> {
       _setAndPersist(state.copyWith(showDrawerExplore: v));
   void setShowDrawerDailyReview(bool v) =>
       _setAndPersist(state.copyWith(showDrawerDailyReview: v));
-  void setShowDrawerAiSummary(bool v) =>
-      _setAndPersist(state.copyWith(showDrawerAiSummary: v));
   void setShowDrawerResources(bool v) =>
       _setAndPersist(state.copyWith(showDrawerResources: v));
   void setShowDrawerArchive(bool v) =>
@@ -427,8 +425,6 @@ class AppPreferencesController extends StateNotifier<AppPreferences> {
   void resetMemoToolbarPreferences() => _setAndPersist(
     state.copyWith(memoToolbarPreferences: MemoToolbarPreferences.defaults),
   );
-  void setAiSummaryAllowPrivateMemos(bool v) =>
-      _setAndPersist(state.copyWith(aiSummaryAllowPrivateMemos: v));
   void setThirdPartyShareEnabled(bool v) =>
       _setAndPersist(state.copyWith(thirdPartyShareEnabled: v));
   void setWindowsCloseToTray(bool v) =>

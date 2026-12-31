@@ -11,9 +11,7 @@ import '../../data/models/device_preferences.dart';
 import '../../data/models/tag_snapshot.dart';
 import '../../data/models/webdav_settings.dart';
 import '../../data/models/workspace_preferences.dart';
-import '../../data/repositories/ai_settings_repository.dart';
 import '../memos/compose_draft_provider.dart';
-import '../settings/ai_settings_provider.dart';
 import '../settings/app_lock_provider.dart';
 import '../settings/device_preferences_provider.dart';
 import '../settings/image_bed_settings_provider.dart';
@@ -41,9 +39,6 @@ class RiverpodWebDavSyncLocalAdapter implements WebDavSyncLocalAdapter {
   Future<WebDavSyncLocalSnapshot> readSnapshot() async {
     final resolvedSettings = _container.read(resolvedAppSettingsProvider);
     final devicePrefs = _container.read(devicePreferencesProvider);
-    final ai = await _container
-        .read(aiSettingsRepositoryProvider)
-        .read(language: devicePrefs.language);
     final reminder = _container.read(reminderSettingsProvider);
     final imageBed = _container.read(imageBedSettingsProvider);
     final imageCompression = _container.read(imageCompressionSettingsProvider);
@@ -57,7 +52,6 @@ class RiverpodWebDavSyncLocalAdapter implements WebDavSyncLocalAdapter {
         .readSnapshot();
     return WebDavSyncLocalSnapshot(
       preferences: resolvedSettings.toLegacyAppPreferences(),
-      aiSettings: ai,
       reminderSettings: reminder,
       imageBedSettings: imageBed,
       imageCompressionSettings: imageCompression,
@@ -83,13 +77,6 @@ class RiverpodWebDavSyncLocalAdapter implements WebDavSyncLocalAdapter {
     await _container
         .read(currentWorkspacePreferencesProvider.notifier)
         .setAll(workspacePrefs, triggerSync: false);
-  }
-
-  @override
-  Future<void> applyAiSettings(AiSettings settings) async {
-    await _container
-        .read(aiSettingsProvider.notifier)
-        .setAll(settings, triggerSync: false);
   }
 
   @override

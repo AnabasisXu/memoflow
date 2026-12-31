@@ -91,7 +91,7 @@ class DefaultMemosListRouteDesktopAdapter
   const DefaultMemosListRouteDesktopAdapter();
 
   @override
-  bool get desktopShortcutsEnabled => isDesktopShortcutEnabled();
+  bool get desktopShortcutsEnabled => isKeyboardShortcutEnabled();
 
   @override
   bool get traySupported => DesktopTrayController.instance.supported;
@@ -703,6 +703,10 @@ class MemosListRouteDelegate extends ChangeNotifier {
       showShortcutPlaceholder(_context.t.strings.legacy.msg_quick_record);
       return;
     }
+    if (!isDesktopShortcutTargetPlatform()) {
+      await openQuickInputFromShortcut();
+      return;
+    }
     final content = await DesktopQuickInputDialog.show(
       _context,
       onImagePressed: () =>
@@ -801,6 +805,10 @@ class MemosListRouteDelegate extends ChangeNotifier {
 
   Future<void> openSettings() async {
     final context = _context;
+    if (!isDesktopShortcutTargetPlatform()) {
+      await _openSettingsFallback(context);
+      return;
+    }
     final result = await _desktopAdapter.openSettingsWindow(
       feedbackContext: context,
     );

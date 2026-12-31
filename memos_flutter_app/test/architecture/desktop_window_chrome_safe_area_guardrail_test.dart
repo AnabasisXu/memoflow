@@ -442,38 +442,10 @@ void main() {
     final shortcutEditor = await File(
       'lib/features/settings/shortcut_editor_screen.dart',
     ).readAsString();
-    final aiWizard = await File(
-      'lib/features/settings/ai_service_wizard_screen.dart',
-    ).readAsString();
-    final aiDetail = await File(
-      'lib/features/settings/ai_service_detail_screen.dart',
-    ).readAsString();
     expect(shortcutEditor.contains('openShortcutEditor'), isTrue);
     expect(shortcutEditor.contains('PlatformSecondaryTaskFrame'), isTrue);
     expect(shortcutEditor.contains('showPlatformSecondaryTaskSurface'), isTrue);
     expect(shortcutEditor.contains('kMacosTrafficLightReservedWidth'), isFalse);
-
-    expect(aiWizard.contains('openAiServiceWizard'), isTrue);
-    expect(aiWizard.contains('PlatformSecondaryTaskFrame'), isTrue);
-    expect(aiWizard.contains('showPlatformSecondaryTaskSurface'), isTrue);
-    expect(aiWizard.contains('kMacosTrafficLightReservedWidth'), isFalse);
-    expect(
-      aiWizard.contains('AiProxySettingsScreen'),
-      isTrue,
-      reason:
-          'The wizard proxy settings route is intentionally outside this migration.',
-    );
-
-    expect(aiDetail.contains('openAiServiceDetail'), isTrue);
-    expect(aiDetail.contains('PlatformSecondaryTaskFrame'), isTrue);
-    expect(aiDetail.contains('showPlatformSecondaryTaskSurface'), isTrue);
-    expect(aiDetail.contains('kMacosTrafficLightReservedWidth'), isFalse);
-    expect(
-      aiDetail.contains('AiProxySettingsScreen'),
-      isTrue,
-      reason:
-          'The detail proxy settings route is intentionally outside this migration.',
-    );
 
     final migratedEntries =
         <String, ({String path, String helper, String direct})>{
@@ -486,16 +458,6 @@ void main() {
             path: 'lib/features/memos/memos_list_route_delegate.dart',
             helper: 'openShortcutEditor',
             direct: 'ShortcutEditorScreen(',
-          ),
-          'AI settings': (
-            path: 'lib/features/settings/ai_settings_screen.dart',
-            helper: 'openAiServiceWizard',
-            direct: 'AiServiceWizardScreen(',
-          ),
-          'AI service detail settings': (
-            path: 'lib/features/settings/ai_settings_screen.dart',
-            helper: 'openAiServiceDetail',
-            direct: 'AiServiceDetailScreen(',
           ),
         };
 

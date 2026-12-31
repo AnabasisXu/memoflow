@@ -1,7 +1,6 @@
-import '../../data/ai/ai_analysis_models.dart';
 import '../../data/models/local_memo.dart';
 
-enum RandomWalkSourceScope { allMemos, exploreMemos, aiHistory }
+enum RandomWalkSourceScope { allMemos, exploreMemos }
 
 enum RandomWalkMemoOrigin { localAll, explore }
 
@@ -21,8 +20,6 @@ class RandomWalkQuery {
   final int? dateEndSecExclusive;
   final int sampleLimit;
   final int sampleSeed;
-
-  bool get supportsTagFilter => source != RandomWalkSourceScope.aiHistory;
 
   @override
   bool operator ==(Object other) {
@@ -64,57 +61,28 @@ class RandomWalkDeckEntry {
     required this.memoOrigin,
     this.creatorRef,
     this.creatorFallback = '',
-  }) : historyEntry = null,
-       fullBodyText = null;
-
-  const RandomWalkDeckEntry.aiHistory({
-    required this.historyEntry,
-    required this.fullBodyText,
-  }) : memo = null,
-       memoOrigin = null,
-       creatorRef = null,
-       creatorFallback = '';
+  });
 
   final LocalMemo? memo;
   final RandomWalkMemoOrigin? memoOrigin;
-  final AiSavedAnalysisHistoryEntry? historyEntry;
   final String? creatorRef;
   final String creatorFallback;
-  final String? fullBodyText;
 
   bool get isMemo => memo != null;
-  bool get isAiHistory => historyEntry != null;
 
-  String get key {
-    final resolvedMemo = memo;
-    if (resolvedMemo != null) {
-      return 'memo:${memoOrigin!.name}:${resolvedMemo.uid}';
-    }
-    return 'ai:${historyEntry!.taskId}';
-  }
+  String get key => 'memo:${memoOrigin!.name}:${memo!.uid}';
 
   String get revisionKey {
-    final resolvedMemo = memo;
-    if (resolvedMemo != null) {
-      return [
-        resolvedMemo.contentFingerprint,
-        resolvedMemo.pinned.toString(),
-        resolvedMemo.state,
-        resolvedMemo.updateTime.microsecondsSinceEpoch.toString(),
-        resolvedMemo.syncState.index.toString(),
-        resolvedMemo.lastError ?? '',
-        creatorRef ?? '',
-        creatorFallback,
-      ].join('|');
-    }
-    final resolvedHistory = historyEntry!;
+    final resolvedMemo = memo!;
     return [
-      resolvedHistory.taskId.toString(),
-      resolvedHistory.summary,
-      resolvedHistory.promptTemplate,
-      resolvedHistory.createdTime.toString(),
-      resolvedHistory.isStale.toString(),
-      fullBodyText ?? '',
+      resolvedMemo.contentFingerprint,
+      resolvedMemo.pinned.toString(),
+      resolvedMemo.state,
+      resolvedMemo.updateTime.microsecondsSinceEpoch.toString(),
+      resolvedMemo.syncState.index.toString(),
+      resolvedMemo.lastError ?? '',
+      creatorRef ?? '',
+      creatorFallback,
     ].join('|');
   }
 }

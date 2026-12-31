@@ -32,13 +32,6 @@ class CustomizeDrawerScreen extends ConsumerWidget {
                   .setShowDrawerDailyReview(v),
             ),
             SettingsToggleRow(
-              label: context.t.strings.legacy.msg_ai_summary,
-              value: prefs.showDrawerAiSummary,
-              onChanged: (v) => ref
-                  .read(currentWorkspacePreferencesProvider.notifier)
-                  .setShowDrawerAiSummary(v),
-            ),
-            SettingsToggleRow(
               label: context.t.strings.collections.drawerLabel,
               value: prefs.showDrawerCollections,
               onChanged: (v) => ref

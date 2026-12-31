@@ -123,10 +123,6 @@ void main() {
     expect(app.contains('macosMenuCommandQuit'), isTrue);
     expect(app.contains('macos_app_menu_quit'), isTrue);
     const migratedSettingsCases = <String, String>{
-      'macosMenuCommandAiSettings': 'DesktopSettingsWindowTarget.ai',
-      'macosMenuCommandAiProvider': 'DesktopSettingsWindowTarget.aiProvider',
-      'macosMenuCommandQuickPrompts':
-          'DesktopSettingsWindowTarget.quickPrompts',
       'macosMenuCommandShortcutSettings':
           'DesktopSettingsWindowTarget.desktopShortcuts',
       'macosMenuCommandTemplateSettings':
@@ -190,14 +186,6 @@ void main() {
         reason:
             '${entry.key} must not directly push a standalone settings page',
       );
-      if (entry.key == 'macosMenuCommandQuickPrompts') {
-        expect(
-          caseBody.contains('QuickPromptEditorScreen'),
-          isFalse,
-          reason:
-              'Quick Prompts must use the persistent custom template editor',
-        );
-      }
     }
 
     expect(menuStrings.contains('"window.close" = "Close";'), isTrue);

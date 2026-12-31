@@ -373,7 +373,7 @@ class _MemoEditorScreenState extends ConsumerState<MemoEditorScreen> {
     final shiftPressed = keyboard.isShiftPressed;
     final altPressed = keyboard.isAltPressed;
     final key = event.logicalKey;
-    if (event is KeyDownEvent && isDesktopShortcutEnabled()) {
+    if (event is KeyDownEvent && isKeyboardShortcutEnabled()) {
       final bindings = ref
           .read(devicePreferencesProvider)
           .desktopShortcutBindings;

@@ -33,7 +33,6 @@ enum AppDrawerDestination {
   syncQueue,
   explore,
   dailyReview,
-  aiSummary,
   collections,
   draftBox,
   archived,
@@ -274,7 +273,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
         (prefs) => (
           showDrawerExplore: prefs.showDrawerExplore,
           showDrawerDailyReview: prefs.showDrawerDailyReview,
-          showDrawerAiSummary: prefs.showDrawerAiSummary,
           showDrawerCollections: prefs.showDrawerCollections,
           showDrawerDraftBox: prefs.showDrawerDraftBox,
           showDrawerResources: prefs.showDrawerResources,
@@ -351,14 +349,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
             icon: Icons.explore,
             selected: selected == AppDrawerDestination.dailyReview,
             onTap: () => onSelect(AppDrawerDestination.dailyReview),
-          ),
-        if (drawerPrefs.showDrawerAiSummary)
-          AppDrawerDestinationItem(
-            id: AppDrawerDestination.aiSummary.name,
-            label: context.t.strings.legacy.msg_ai_summary,
-            icon: Icons.track_changes,
-            selected: selected == AppDrawerDestination.aiSummary,
-            onTap: () => onSelect(AppDrawerDestination.aiSummary),
           ),
         if (drawerPrefs.showDrawerCollections)
           AppDrawerDestinationItem(
@@ -980,15 +970,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                     label: context.t.strings.legacy.msg_random_review,
                     icon: Icons.explore,
                     onTap: () => onSelect(AppDrawerDestination.dailyReview),
-                    textMain: textMain,
-                    hover: hover,
-                  ),
-                if (drawerPrefs.showDrawerAiSummary)
-                  _NavButton(
-                    selected: selected == AppDrawerDestination.aiSummary,
-                    label: context.t.strings.legacy.msg_ai_summary,
-                    icon: Icons.track_changes,
-                    onTap: () => onSelect(AppDrawerDestination.aiSummary),
                     textMain: textMain,
                     hover: hover,
                   ),

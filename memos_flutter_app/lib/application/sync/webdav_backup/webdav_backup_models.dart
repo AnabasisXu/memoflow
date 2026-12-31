@@ -10,7 +10,6 @@ enum WebDavExportCleanupStatus { cleaned, notFound, blocked }
 
 enum WebDavBackupConfigType {
   preferences,
-  aiSettings,
   reminderSettings,
   imageBedSettings,
   imageCompressionSettings,
@@ -26,7 +25,6 @@ enum WebDavBackupConfigType {
 class WebDavBackupConfigBundle {
   const WebDavBackupConfigBundle({
     this.preferences,
-    this.aiSettings,
     this.reminderSettings,
     this.imageBedSettings,
     this.imageCompressionSettings,
@@ -40,7 +38,6 @@ class WebDavBackupConfigBundle {
   });
 
   final AppPreferences? preferences;
-  final AiSettings? aiSettings;
   final ReminderSettings? reminderSettings;
   final ImageBedSettings? imageBedSettings;
   final ImageCompressionSettings? imageCompressionSettings;
@@ -54,7 +51,6 @@ class WebDavBackupConfigBundle {
 
   bool get isEmpty =>
       preferences == null &&
-      aiSettings == null &&
       reminderSettings == null &&
       imageBedSettings == null &&
       imageCompressionSettings == null &&
@@ -98,7 +94,6 @@ const _confirmRestoreConfigTypes = <WebDavBackupConfigType>{
   WebDavBackupConfigType.webdavSettings,
   WebDavBackupConfigType.imageBedSettings,
   WebDavBackupConfigType.appLock,
-  WebDavBackupConfigType.aiSettings,
 };
 
 const _exportOnlyConfigTypes = <WebDavBackupConfigType>{
@@ -126,7 +121,6 @@ const _fullBackupConfigTypes = <WebDavBackupConfigType>{
   WebDavBackupConfigType.appLock,
   WebDavBackupConfigType.noteDraft,
   WebDavBackupConfigType.draftBox,
-  WebDavBackupConfigType.aiSettings,
   WebDavBackupConfigType.tags,
 };
 
@@ -139,7 +133,6 @@ const _backupSnapshotsDir = 'snapshots';
 const _backupConfigDir = 'config';
 const _backupSettingsSnapshotPath = 'config/webdav_settings.json';
 const _backupPreferencesSnapshotPath = 'config/preferences.json';
-const _backupAiSettingsSnapshotPath = 'config/ai_settings.json';
 const _backupReminderSnapshotPath = 'config/reminder_settings.json';
 const _backupImageBedSnapshotPath = 'config/image_bed.json';
 const _backupImageCompressionSnapshotPath =

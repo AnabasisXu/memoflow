@@ -87,14 +87,10 @@ CREATE TABLE IF NOT EXISTS memos (
       expect(memos, hasLength(1));
       expect(memos.single['content'], 'legacy memo content');
 
-      final columns = await upgradedDb.rawQuery(
-        'PRAGMA table_info("ai_analysis_tasks");',
+      final aiTables = await upgradedDb.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'ai_%';",
       );
-      final includePublicColumns = columns
-          .where((row) => row['name'] == 'include_public')
-          .toList();
-
-      expect(includePublicColumns, hasLength(1));
+      expect(aiTables, isEmpty);
 
       final tombstoneColumns = await upgradedDb.rawQuery(
         'PRAGMA table_info("memo_delete_tombstones");',

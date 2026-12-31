@@ -19,7 +19,6 @@ import '../../core/tag_colors.dart';
 import '../../core/tags.dart';
 import '../../core/url.dart';
 import '../../data/api/memos_api.dart';
-import '../../data/ai/ai_analysis_models.dart';
 import '../../data/models/attachment.dart';
 import '../../data/models/home_navigation_preferences.dart';
 import '../../data/models/local_library.dart';
@@ -28,7 +27,6 @@ import '../../data/models/user.dart';
 import '../../state/memos/memo_mutation_service.dart';
 import '../../state/system/session_provider.dart';
 import '../../state/memos/memos_providers.dart';
-import '../../state/review/ai_analysis_provider.dart';
 import '../../state/sync/sync_coordinator_provider.dart';
 import '../../state/system/local_library_provider.dart';
 import '../../state/tags/tag_color_lookup.dart';
@@ -45,9 +43,7 @@ import '../memos/memo_markdown.dart';
 import '../memos/memo_video_grid.dart';
 import '../memos/memos_list_screen.dart';
 import '../memos/widgets/audio_row.dart';
-import 'ai_insight_history_shared.dart';
 import 'random_walk_display.dart';
-import 'ai_summary_screen.dart';
 import 'random_walk_models.dart';
 import 'random_walk_providers.dart';
 import '../../i18n/strings.g.dart';
@@ -664,34 +660,6 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
         );
   }
 
-  Future<void> _openAiHistoryEntry(AiSavedAnalysisHistoryEntry entry) async {
-    final report = await ref
-        .read(aiAnalysisRepositoryProvider)
-        .loadAnalysisReportByTaskId(entry.taskId);
-    if (!mounted) return;
-    if (report == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(aiInsightHistoryOpenFailedText(context))),
-      );
-      return;
-    }
-    final descriptor = resolveAiInsightHistoryDescriptor(context, ref, entry);
-    await Navigator.of(context).push(
-      buildPlatformPageRoute<void>(
-        context: context,
-        builder: (_) => AiSummaryScreen(
-          initialHistorySelection: AiInsightHistorySelection(
-            report: report,
-            rangeStart: entry.rangeStart,
-            rangeEndExclusive: entry.rangeEndExclusive,
-            insightId: descriptor.insightId,
-            titleOverride: descriptor.titleOverride,
-          ),
-        ),
-      ),
-    );
-  }
-
   List<String> _availableTags(
     List<TagStat> tagStats,
     TagColorLookup tagColors,
@@ -713,24 +681,16 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
     return [...ordered, ...leftovers];
   }
 
-  bool get _sourceSupportsTagFilter =>
-      _selectedSource != RandomWalkSourceScope.aiHistory;
-
   String _sourceLabel(RandomWalkSourceScope source, BuildContext context) {
     return switch (source) {
       RandomWalkSourceScope.allMemos =>
         context.t.strings.legacy.msg_random_review_source_all_notes,
       RandomWalkSourceScope.exploreMemos =>
         context.t.strings.legacy.msg_random_review_source_explore_notes,
-      RandomWalkSourceScope.aiHistory =>
-        context.t.strings.legacy.msg_random_review_source_ai_history,
     };
   }
 
   String _dateFilterLabel(BuildContext context, RandomWalkSourceScope source) {
-    if (source == RandomWalkSourceScope.aiHistory) {
-      return context.t.strings.legacy.msg_random_review_ai_history_date_range;
-    }
     return context.t.strings.legacy.msg_select_date_range;
   }
 
@@ -999,9 +959,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                                 ),
                                 168.0,
                               );
-                              final showTagFilters =
-                                  draftSource !=
-                                  RandomWalkSourceScope.aiHistory;
+                              const showTagFilters = true;
 
                               Widget buildTagViewport() {
                                 return Stack(
@@ -1126,10 +1084,6 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                                       ),
                                       buildSourceChip(
                                         RandomWalkSourceScope.exploreMemos,
-                                        setModalState,
-                                      ),
-                                      buildSourceChip(
-                                        RandomWalkSourceScope.aiHistory,
                                         setModalState,
                                       ),
                                     ],
@@ -1364,7 +1318,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
     final textMuted = textMain.withValues(alpha: isDark ? 0.55 : 0.6);
     final hasActiveFilter =
         _selectedSource != RandomWalkSourceScope.allMemos ||
-        (_sourceSupportsTagFilter && _selectedTags.isNotEmpty) ||
+        _selectedTags.isNotEmpty ||
         _selectedDateRange != null;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final useDesktopSidePane = shouldUseDesktopSidePaneLayout(screenWidth);
@@ -1585,55 +1539,6 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                             },
                             cardBuilder: (context, index) {
                               final entry = deck[index];
-                              if (entry.isAiHistory) {
-                                final history = entry.historyEntry!;
-                                final createdAt =
-                                    DateTime.fromMillisecondsSinceEpoch(
-                                      history.createdTime,
-                                      isUtc: true,
-                                    ).toLocal();
-                                final headerPrimaryText =
-                                    '${formatExactDaysAgo(exactDaysAgo(createdAt, DateTime.now()), context.appLanguage)} \u00B7 ${resolveDayPeriod(createdAt, context)}';
-                                final headerSecondaryText = _formatDateYmd(
-                                  createdAt,
-                                );
-                                final headerAvatar = _buildHeaderAvatar(
-                                  rawAvatarUrl: currentUser?.avatarUrl ?? '',
-                                  baseUrl: baseUrl,
-                                  fallback: _currentUserFallbackLabel(
-                                    currentUser,
-                                    localLibrary,
-                                  ),
-                                  borderColor: avatarBorderColor,
-                                  textColor: textMain,
-                                  isDark: isDark,
-                                );
-                                return KeyedSubtree(
-                                  key: ValueKey(entry.key),
-                                  child: RepaintBoundary(
-                                    child: _RandomWalkAiHistoryCard(
-                                      entry: history,
-                                      bodyText:
-                                          entry.fullBodyText
-                                                  ?.trim()
-                                                  .isNotEmpty ==
-                                              true
-                                          ? entry.fullBodyText!.trim()
-                                          : history.summary.trim(),
-                                      headerPrimaryText: headerPrimaryText,
-                                      headerSecondaryText: headerSecondaryText,
-                                      headerAvatar: headerAvatar,
-                                      card: card,
-                                      textMain: textMain,
-                                      textMuted: textMuted,
-                                      isDark: isDark,
-                                      onTap: () => unawaited(
-                                        _openAiHistoryEntry(history),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }
                               final memo = entry.memo!;
                               final createdAt = memo.createTime;
                               final headerPrimaryText =
@@ -1964,151 +1869,6 @@ class _HomeSwipeExclusionReporterState
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) => _reportRect());
     return widget.child;
-  }
-}
-
-class _RandomWalkAiHistoryCard extends StatelessWidget {
-  const _RandomWalkAiHistoryCard({
-    required this.entry,
-    required this.bodyText,
-    required this.headerPrimaryText,
-    required this.headerSecondaryText,
-    required this.headerAvatar,
-    required this.card,
-    required this.textMain,
-    required this.textMuted,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  final AiSavedAnalysisHistoryEntry entry;
-  final String bodyText;
-  final String headerPrimaryText;
-  final String headerSecondaryText;
-  final Widget headerAvatar;
-  final Color card;
-  final Color textMain;
-  final Color textMuted;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final content = bodyText.trim();
-    final contentStyle = TextStyle(
-      fontSize: 16,
-      height: 1.6,
-      fontWeight: FontWeight.w600,
-      color: textMain,
-    );
-    final borderColor = isDark
-        ? MemoFlowPalette.borderDark
-        : MemoFlowPalette.borderLight;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Hero(
-        tag: 'ai-history-${entry.taskId}',
-        child: RepaintBoundary(
-          child: Container(
-            decoration: BoxDecoration(
-              color: card,
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: borderColor),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.08),
-                  blurRadius: 28,
-                  offset: const Offset(0, 18),
-                ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              headerPrimaryText,
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: textMain,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              headerSecondaryText,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: textMuted.withValues(alpha: 0.72),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      headerAvatar,
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final bodyHeight = constraints.maxHeight;
-                        final fadeHeight = bodyHeight * 0.2;
-                        return Stack(
-                          children: [
-                            SizedBox(
-                              height: bodyHeight,
-                              width: double.infinity,
-                              child: SingleChildScrollView(
-                                physics: const NeverScrollableScrollPhysics(),
-                                child: MemoMarkdown(
-                                  data: content,
-                                  textStyle: contentStyle,
-                                  normalizeHeadings: true,
-                                  renderImages: false,
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              bottom: 0,
-                              height: fadeHeight,
-                              child: IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [card.withAlpha(0), card],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

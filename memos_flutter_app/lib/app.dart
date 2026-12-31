@@ -38,11 +38,6 @@ import 'features/image_editor/i18n.dart';
 import 'features/lock/app_lock_gate.dart';
 import 'features/memos/memos_list_screen.dart';
 import 'features/memos/recycle_bin_screen.dart';
-import 'features/review/ai_insight_history_screen.dart';
-import 'features/review/ai_insight_prompt_editor_screen.dart';
-import 'features/review/ai_summary_screen.dart';
-import 'features/settings/ai_provider_settings_screen.dart';
-import 'features/settings/ai_settings_screen.dart';
 import 'features/settings/desktop_shortcuts_overview_screen.dart';
 import 'features/settings/desktop_shortcuts_settings_screen.dart';
 import 'features/settings/export_logs_screen.dart';
@@ -459,30 +454,6 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
         await _openMacosSettingsWindow(
           target: DesktopSettingsWindowTarget.localNetworkMigration,
           fallback: const LocalNetworkMigrationScreen(),
-        );
-        return;
-      case macosMenuCommandAiSummary:
-        await _pushMacosMenuRoute(const AiSummaryScreen());
-        return;
-      case macosMenuCommandAiReports:
-        await _pushMacosMenuRoute(const AiInsightHistoryScreen());
-        return;
-      case macosMenuCommandQuickPrompts:
-        await _openMacosSettingsWindow(
-          target: DesktopSettingsWindowTarget.quickPrompts,
-          fallback: const AiInsightPromptEditorScreen.custom(),
-        );
-        return;
-      case macosMenuCommandAiSettings:
-        await _openMacosSettingsWindow(
-          target: DesktopSettingsWindowTarget.ai,
-          fallback: const AiSettingsScreen(),
-        );
-        return;
-      case macosMenuCommandAiProvider:
-        await _openMacosSettingsWindow(
-          target: DesktopSettingsWindowTarget.aiProvider,
-          fallback: const AiProviderSettingsScreen(),
         );
         return;
       case macosMenuCommandShortcutSettings:

@@ -3,8 +3,6 @@ enum AppCapability {
   premiumEntitlements,
   appleCommercialRuntime,
   iosCommercialRuntime,
-  aiCustomSummaryTemplates,
-  aiSummaryHistory,
   advancedStats,
   desktopNativeCapture,
   appleICloudDriveIntegration,

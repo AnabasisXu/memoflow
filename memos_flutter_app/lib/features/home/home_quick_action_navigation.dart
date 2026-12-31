@@ -58,9 +58,6 @@ HomeQuickActionNavigationTarget resolveHomeQuickActionNavigationTarget({
     HomeQuickAction.collections => const HomeQuickActionNavigationTarget.drawer(
       AppDrawerDestination.collections,
     ),
-    HomeQuickAction.aiSummary => const HomeQuickActionNavigationTarget.drawer(
-      AppDrawerDestination.aiSummary,
-    ),
     HomeQuickAction.dailyReview => const HomeQuickActionNavigationTarget.drawer(
       AppDrawerDestination.dailyReview,
     ),

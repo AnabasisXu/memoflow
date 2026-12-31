@@ -46,7 +46,6 @@ import '../../data/logs/debug_log_store.dart';
 import '../../data/models/app_lock.dart';
 import '../../data/models/app_preferences.dart';
 import '../../data/models/reminder_settings.dart';
-import '../../data/repositories/ai_settings_repository.dart';
 import '../../data/repositories/webdav_backup_password_repository.dart';
 import '../../data/repositories/webdav_backup_state_repository.dart';
 import '../../data/repositories/webdav_vault_password_repository.dart';

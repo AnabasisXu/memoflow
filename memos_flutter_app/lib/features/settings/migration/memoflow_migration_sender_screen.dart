@@ -200,7 +200,6 @@ class MemoFlowMigrationSenderScreen extends ConsumerWidget {
         zh: '草稿箱',
         en: 'Draft box',
       ),
-      MemoFlowMigrationConfigType.aiSettings => tr.msg_restore_config_item_ai,
       MemoFlowMigrationConfigType.imageBedSettings =>
         tr.msg_restore_config_item_image_bed,
       MemoFlowMigrationConfigType.appLock =>

@@ -6,7 +6,6 @@ const List<HomeRootDestination> kHomeRootDestinationPickerOrder = [
   HomeRootDestination.explore,
   HomeRootDestination.dailyReview,
   HomeRootDestination.settings,
-  HomeRootDestination.aiSummary,
   HomeRootDestination.draftBox,
   HomeRootDestination.resources,
   HomeRootDestination.archived,
@@ -18,7 +17,6 @@ const List<HomeRootDestination> _kHomeRootDestinationFallbackOrder = [
   HomeRootDestination.collections,
   HomeRootDestination.dailyReview,
   HomeRootDestination.settings,
-  HomeRootDestination.aiSummary,
   HomeRootDestination.draftBox,
   HomeRootDestination.resources,
   HomeRootDestination.archived,
@@ -84,7 +82,6 @@ bool isHomeRootDestinationAvailable(
     HomeRootDestination.collections ||
     HomeRootDestination.dailyReview ||
     HomeRootDestination.settings ||
-    HomeRootDestination.aiSummary ||
     HomeRootDestination.draftBox ||
     HomeRootDestination.resources ||
     HomeRootDestination.archived => true,

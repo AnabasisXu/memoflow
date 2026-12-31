@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:memos_flutter_app/data/ai/ai_analysis_models.dart';
 import 'package:memos_flutter_app/data/models/app_preferences.dart';
 import 'package:memos_flutter_app/features/review/random_walk_display.dart';
 import 'package:memos_flutter_app/i18n/strings.g.dart';
@@ -50,98 +49,6 @@ void main() {
     });
   });
 
-  group('buildAiHistoryFullBodyText', () {
-    test('combines summary, narrative sections, closing, and evidence', () {
-      final report = AiSavedAnalysisReport(
-        taskId: 1,
-        taskUid: 'task-1',
-        status: AiTaskStatus.completed,
-        summary: 'Summary line',
-        sections: [
-          const AiAnalysisSectionData(
-            sectionKey: 'theme',
-            title: 'Theme',
-            body: 'Narrative one',
-            evidenceKeys: ['e1'],
-          ),
-          const AiAnalysisSectionData(
-            sectionKey: 'leave_space',
-            title: 'Leave space',
-            body: 'Ignore me',
-            evidenceKeys: [],
-          ),
-          const AiAnalysisSectionData(
-            sectionKey: 'pattern',
-            title: 'Pattern',
-            body: 'Narrative two',
-            evidenceKeys: ['e2'],
-          ),
-          const AiAnalysisSectionData(
-            sectionKey: 'closing',
-            title: 'Closing',
-            body: 'Closing words',
-            evidenceKeys: [],
-          ),
-        ],
-        evidences: List<AiAnalysisEvidenceData>.generate(
-          7,
-          (index) => AiAnalysisEvidenceData(
-            evidenceKey: 'e$index',
-            sectionKey: 'theme',
-            memoUid: 'memo-$index',
-            chunkId: index,
-            quoteText: 'Quote $index',
-            charStart: 0,
-            charEnd: 7,
-            relevanceScore: 0.9,
-          ),
-        ),
-        followUpSuggestions: const ['Follow-up suggestion'],
-        isStale: false,
-      );
-
-      final text = buildAiHistoryFullBodyText(report, isZh: false);
-
-      expect(text, contains('Summary line'));
-      expect(text, contains('Narrative one'));
-      expect(text, contains('Narrative two'));
-      expect(text, contains('Closing words'));
-      expect(text, contains('This insight drew on these note fragments:'));
-      expect(text, contains('- "Quote 0"'));
-      expect(text, isNot(contains('Ignore me')));
-      expect(text, isNot(contains('Follow-up suggestion')));
-      expect(RegExp(r'- "Quote').allMatches(text), hasLength(6));
-      expect(text, isNot(contains('Quote 6')));
-    });
-
-    test(
-      'falls back to the first follow-up suggestion when closing is absent',
-      () {
-        final report = AiSavedAnalysisReport(
-          taskId: 2,
-          taskUid: 'task-2',
-          status: AiTaskStatus.completed,
-          summary: 'Another summary',
-          sections: const [
-            AiAnalysisSectionData(
-              sectionKey: 'pattern',
-              title: 'Pattern',
-              body: 'Narrative body',
-              evidenceKeys: [],
-            ),
-          ],
-          evidences: const [],
-          followUpSuggestions: const ['Try a slower evening reset.'],
-          isStale: false,
-        );
-
-        final text = buildAiHistoryFullBodyText(report, isZh: false);
-
-        expect(text, contains('Narrative body'));
-        expect(text, contains('Try a slower evening reset.'));
-      },
-    );
-  });
 }
 
 Future<String> _resolvePeriod(WidgetTester tester, DateTime dateTime) async {

@@ -17,11 +17,6 @@ const String macosMenuCommandImportSwashbucklerDiary =
     'importSwashbucklerDiary';
 const String macosMenuCommandExportMemos = 'exportMemos';
 const String macosMenuCommandMigration = 'migration';
-const String macosMenuCommandAiSummary = 'aiSummary';
-const String macosMenuCommandAiReports = 'aiReports';
-const String macosMenuCommandQuickPrompts = 'quickPrompts';
-const String macosMenuCommandAiSettings = 'aiSettings';
-const String macosMenuCommandAiProvider = 'aiProvider';
 const String macosMenuCommandShortcutSettings = 'shortcutSettings';
 const String macosMenuCommandDesktopShortcutsOverview =
     'desktopShortcutsOverview';

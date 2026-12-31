@@ -10,7 +10,6 @@ void main() {
       const allowlist = <String>{
         'lib/data/db/app_database.dart',
         'lib/data/db/app_database_write_dao.dart',
-        'lib/data/ai/ai_analysis_repository.dart',
         'lib/state/tags/tag_repository.dart',
       };
 

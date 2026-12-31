@@ -68,9 +68,6 @@ mixin _WebDavBackupManifestMixin on _WebDavBackupServiceBase {
     if (normalized == _backupPreferencesSnapshotPath) {
       return WebDavBackupConfigType.preferences;
     }
-    if (normalized == _backupAiSettingsSnapshotPath) {
-      return WebDavBackupConfigType.aiSettings;
-    }
     if (normalized == _backupReminderSnapshotPath) {
       return WebDavBackupConfigType.reminderSettings;
     }
@@ -134,19 +131,6 @@ mixin _WebDavBackupManifestMixin on _WebDavBackupServiceBase {
         _BackupConfigFile(
           type: WebDavBackupConfigType.preferences,
           path: _backupPreferencesSnapshotPath,
-          bytes: _encodeJsonBytes(payload),
-        ),
-      );
-    }
-    if (types.contains(WebDavBackupConfigType.aiSettings) && snapshot != null) {
-      final payload = _wrapConfigPayload(
-        exportedAt: exportedAt,
-        data: snapshot.aiSettings.toWebDavJson(),
-      );
-      files.add(
-        _BackupConfigFile(
-          type: WebDavBackupConfigType.aiSettings,
-          path: _backupAiSettingsSnapshotPath,
           bytes: _encodeJsonBytes(payload),
         ),
       );
@@ -307,7 +291,6 @@ mixin _WebDavBackupManifestMixin on _WebDavBackupServiceBase {
     Map<WebDavBackupConfigType, Uint8List> configBytes,
   ) {
     AppPreferences? preferences;
-    AiSettings? aiSettings;
     ReminderSettings? reminderSettings;
     ImageBedSettings? imageBedSettings;
     ImageCompressionSettings? imageCompressionSettings;
@@ -364,15 +347,6 @@ mixin _WebDavBackupManifestMixin on _WebDavBackupServiceBase {
             fallback: ReminderSettings.defaultsFor(fallbackLanguage),
           ),
         );
-      }
-    }
-
-    final aiBytes = configBytes[WebDavBackupConfigType.aiSettings];
-    if (aiBytes != null) {
-      final envelope = readEnvelope(aiBytes);
-      final data = envelope == null ? null : readConfigData(envelope);
-      if (data != null) {
-        aiSettings = safeParse(() => AiSettings.fromJson(data));
       }
     }
 
@@ -478,7 +452,6 @@ mixin _WebDavBackupManifestMixin on _WebDavBackupServiceBase {
 
     return WebDavBackupConfigBundle(
       preferences: preferences,
-      aiSettings: aiSettings,
       reminderSettings: reminderSettings,
       imageBedSettings: imageBedSettings,
       imageCompressionSettings: imageCompressionSettings,
@@ -566,9 +539,6 @@ mixin _WebDavBackupManifestMixin on _WebDavBackupServiceBase {
     if (bundle.preferences != null) {
       types.add(WebDavBackupConfigType.preferences);
     }
-    if (bundle.aiSettings != null) {
-      types.add(WebDavBackupConfigType.aiSettings);
-    }
     if (bundle.reminderSettings != null) {
       types.add(WebDavBackupConfigType.reminderSettings);
     }
@@ -632,12 +602,6 @@ mixin _WebDavBackupManifestMixin on _WebDavBackupServiceBase {
             final prefs = bundle.preferences;
             if (prefs != null) {
               await _configAdapter.applyPreferences(prefs);
-            }
-            break;
-          case WebDavBackupConfigType.aiSettings:
-            final ai = bundle.aiSettings;
-            if (ai != null) {
-              await _configAdapter.applyAiSettings(ai);
             }
             break;
           case WebDavBackupConfigType.reminderSettings:

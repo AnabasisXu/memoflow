@@ -27,7 +27,6 @@ enum MemoFlowMigrationConfigType {
   locationSettings,
   imageCompressionSettings,
   draftBox,
-  aiSettings,
   imageBedSettings,
   appLock,
   webdavSettings,
@@ -36,7 +35,6 @@ enum MemoFlowMigrationConfigType {
 extension MemoFlowMigrationConfigTypeX on MemoFlowMigrationConfigType {
   bool get isSensitive {
     return switch (this) {
-      MemoFlowMigrationConfigType.aiSettings ||
       MemoFlowMigrationConfigType.imageBedSettings ||
       MemoFlowMigrationConfigType.appLock ||
       MemoFlowMigrationConfigType.webdavSettings => true,
@@ -63,7 +61,6 @@ const memoFlowMigrationSafeConfigDefaults = <MemoFlowMigrationConfigType>{
 };
 
 const memoFlowMigrationSensitiveConfigDefaults = <MemoFlowMigrationConfigType>{
-  MemoFlowMigrationConfigType.aiSettings,
   MemoFlowMigrationConfigType.imageBedSettings,
   MemoFlowMigrationConfigType.appLock,
   MemoFlowMigrationConfigType.webdavSettings,

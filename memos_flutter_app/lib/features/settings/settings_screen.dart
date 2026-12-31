@@ -31,10 +31,10 @@ import '../memos/memos_list_screen.dart';
 import '../stats/stats_screen.dart';
 import 'about_us_screen.dart';
 import 'account_security_screen.dart';
-import 'ai_settings_screen.dart';
 import 'api_plugins_screen.dart';
 import 'components_settings_screen.dart';
 import 'desktop_settings_screen.dart';
+import 'desktop_shortcuts_settings_screen.dart';
 import 'feedback_screen.dart';
 import 'import_export_screen.dart';
 import 'laboratory_screen.dart';
@@ -404,18 +404,21 @@ class SettingsScreen extends ConsumerWidget
                             );
                           },
                         ),
-                      SettingsNavigationRow(
-                        leading: Icon(
-                          Icons.smart_toy_outlined,
-                          size: 20,
-                          color: textMuted,
+                      if (platformTarget == PlatformTarget.android)
+                        SettingsNavigationRow(
+                          leading: Icon(
+                            Icons.keyboard_outlined,
+                            size: 20,
+                            color: textMuted,
+                          ),
+                          label: context.t.strings.legacy.msg_shortcut_settings,
+                          onTap: () {
+                            haptic();
+                            pushSettingsPage(
+                              (_) => const DesktopShortcutsSettingsScreen(),
+                            );
+                          },
                         ),
-                        label: context.t.strings.legacy.msg_ai_settings,
-                        onTap: () {
-                          haptic();
-                          pushSettingsPage((_) => const AiSettingsScreen());
-                        },
-                      ),
                       SettingsNavigationRow(
                         leading: Icon(
                           Icons.lock_outline,

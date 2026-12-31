@@ -60,6 +60,9 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
     }
 
     productFlavors {
@@ -95,6 +98,8 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
+            isMinifyEnabled = true
+            isShrinkResources = true
             // Ensure R8 keeps generic signatures used by Gson when shrinking is enabled.
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

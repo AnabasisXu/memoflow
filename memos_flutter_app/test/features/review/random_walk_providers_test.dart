@@ -5,8 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memos_flutter_app/core/storage_read.dart';
-import 'package:memos_flutter_app/data/ai/ai_analysis_models.dart';
-import 'package:memos_flutter_app/data/ai/ai_analysis_repository.dart';
 import 'package:memos_flutter_app/data/api/memos_api.dart';
 import 'package:memos_flutter_app/data/db/app_database.dart';
 import 'package:memos_flutter_app/data/models/app_preferences.dart';
@@ -14,7 +12,6 @@ import 'package:memos_flutter_app/data/models/device_preferences.dart';
 import 'package:memos_flutter_app/data/models/instance_profile.dart';
 import 'package:memos_flutter_app/features/review/random_walk_models.dart';
 import 'package:memos_flutter_app/features/review/random_walk_providers.dart';
-import 'package:memos_flutter_app/state/review/ai_analysis_provider.dart';
 import 'package:memos_flutter_app/state/settings/device_preferences_provider.dart';
 import 'package:memos_flutter_app/state/settings/preferences_migration_service.dart';
 import 'package:memos_flutter_app/state/tags/tag_color_lookup.dart';
@@ -86,120 +83,6 @@ void main() {
     });
   });
 
-  group('randomWalkDeckProvider aiHistory', () {
-    test('hydrates fullBodyText from the saved analysis report', () async {
-      final historyEntry = AiSavedAnalysisHistoryEntry(
-        taskId: 42,
-        taskUid: 'task-42',
-        status: AiTaskStatus.completed,
-        summary: 'Short summary',
-        promptTemplate: 'Prompt',
-        rangeStart: 0,
-        rangeEndExclusive: 0,
-        includePublic: true,
-        includePrivate: true,
-        includeProtected: false,
-        createdTime: DateTime.utc(2024, 1, 2, 18).millisecondsSinceEpoch,
-        isStale: false,
-      );
-      final report = AiSavedAnalysisReport(
-        taskId: 42,
-        taskUid: 'task-42',
-        status: AiTaskStatus.completed,
-        summary: 'Short summary',
-        sections: const [
-          AiAnalysisSectionData(
-            sectionKey: 'pattern',
-            title: 'Pattern',
-            body: 'Narrative detail',
-            evidenceKeys: ['e1'],
-          ),
-          AiAnalysisSectionData(
-            sectionKey: 'closing',
-            title: 'Closing',
-            body: 'Closing thought',
-            evidenceKeys: [],
-          ),
-        ],
-        evidences: const [
-          AiAnalysisEvidenceData(
-            evidenceKey: 'e1',
-            sectionKey: 'pattern',
-            memoUid: 'memo-1',
-            chunkId: 1,
-            quoteText: 'A memorable quote',
-            charStart: 0,
-            charEnd: 16,
-            relevanceScore: 0.85,
-          ),
-        ],
-        followUpSuggestions: const ['Fallback close'],
-        isStale: false,
-      );
-      final devicePrefsRepo = _MemoryDevicePreferencesRepository(
-        DevicePreferences.defaultsForLanguage(AppLanguage.en),
-      );
-      final container = ProviderContainer(
-        overrides: [
-          aiAnalysisRepositoryProvider.overrideWithValue(
-            _FakeAiAnalysisRepository(
-              history: [historyEntry],
-              reportsByTaskId: {42: report},
-            ),
-          ),
-          devicePreferencesProvider.overrideWith(
-            (ref) => _TestDevicePreferencesController(ref, devicePrefsRepo),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      final entries = await container.read(
-        randomWalkDeckProvider(
-          RandomWalkQuery(
-            source: RandomWalkSourceScope.aiHistory,
-            selectedTagKeys: const [],
-            dateStartSec: null,
-            dateEndSecExclusive: null,
-            sampleLimit: 10,
-            sampleSeed: 11,
-          ),
-        ).future,
-      );
-
-      expect(entries, hasLength(1));
-      expect(entries.single.fullBodyText, isNot('Short summary'));
-      expect(entries.single.fullBodyText, contains('Narrative detail'));
-      expect(entries.single.fullBodyText, contains('Closing thought'));
-      expect(entries.single.fullBodyText, contains('A memorable quote'));
-    });
-  });
-}
-
-class _FakeAiAnalysisRepository extends AiAnalysisRepository {
-  _FakeAiAnalysisRepository({
-    required this.history,
-    required this.reportsByTaskId,
-  }) : super(AppDatabase(dbName: 'random_walk_provider_test.db'));
-
-  final List<AiSavedAnalysisHistoryEntry> history;
-  final Map<int, AiSavedAnalysisReport> reportsByTaskId;
-
-  @override
-  Future<List<AiSavedAnalysisHistoryEntry>> listAnalysisReportHistory({
-    required AiAnalysisType analysisType,
-    int? limit = 50,
-  }) async {
-    if (limit == null || limit >= history.length) {
-      return history;
-    }
-    return history.take(limit).toList(growable: false);
-  }
-
-  @override
-  Future<AiSavedAnalysisReport?> loadAnalysisReportByTaskId(int taskId) async {
-    return reportsByTaskId[taskId];
-  }
 }
 
 class _MemoryDevicePreferencesRepository extends DevicePreferencesRepository {

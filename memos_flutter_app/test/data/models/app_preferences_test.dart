@@ -8,20 +8,20 @@ void main() {
       final prefs = AppPreferences.fromJson(<String, dynamic>{});
 
       expect(prefs.homeQuickActionPrimary, HomeQuickAction.monthlyStats);
-      expect(prefs.homeQuickActionSecondary, HomeQuickAction.aiSummary);
-      expect(prefs.homeQuickActionTertiary, HomeQuickAction.dailyReview);
+      expect(prefs.homeQuickActionSecondary, HomeQuickAction.dailyReview);
+      expect(prefs.homeQuickActionTertiary, HomeQuickAction.collections);
     });
 
-    test('falls back to defaults for invalid quick action values', () {
+    test('falls back to defaults for invalid and legacy AI quick actions', () {
       final prefs = AppPreferences.fromJson(<String, dynamic>{
         'homeQuickActionPrimary': 'invalid',
-        'homeQuickActionSecondary': 'bad',
+        'homeQuickActionSecondary': 'aiSummary',
         'homeQuickActionTertiary': 'oops',
       });
 
       expect(prefs.homeQuickActionPrimary, HomeQuickAction.monthlyStats);
-      expect(prefs.homeQuickActionSecondary, HomeQuickAction.aiSummary);
-      expect(prefs.homeQuickActionTertiary, HomeQuickAction.dailyReview);
+      expect(prefs.homeQuickActionSecondary, HomeQuickAction.dailyReview);
+      expect(prefs.homeQuickActionTertiary, HomeQuickAction.collections);
     });
 
     test('serializes quick actions as enum names', () {
@@ -66,30 +66,30 @@ void main() {
     test('keeps the default trio when already valid', () {
       final resolved = resolveHomeQuickActions(
         rawPrimary: HomeQuickAction.monthlyStats,
-        rawSecondary: HomeQuickAction.aiSummary,
-        rawTertiary: HomeQuickAction.dailyReview,
+        rawSecondary: HomeQuickAction.dailyReview,
+        rawTertiary: HomeQuickAction.collections,
         hasAccount: false,
       );
 
       expect(resolved, const [
         HomeQuickAction.monthlyStats,
-        HomeQuickAction.aiSummary,
         HomeQuickAction.dailyReview,
+        HomeQuickAction.collections,
       ]);
     });
 
     test('deduplicates repeated actions and fills remaining slots', () {
       final resolved = resolveHomeQuickActions(
-        rawPrimary: HomeQuickAction.aiSummary,
-        rawSecondary: HomeQuickAction.aiSummary,
-        rawTertiary: HomeQuickAction.aiSummary,
+        rawPrimary: HomeQuickAction.dailyReview,
+        rawSecondary: HomeQuickAction.dailyReview,
+        rawTertiary: HomeQuickAction.dailyReview,
         hasAccount: true,
       );
 
       expect(resolved, const [
-        HomeQuickAction.aiSummary,
-        HomeQuickAction.monthlyStats,
         HomeQuickAction.dailyReview,
+        HomeQuickAction.monthlyStats,
+        HomeQuickAction.collections,
       ]);
     });
 
@@ -103,7 +103,7 @@ void main() {
 
       expect(resolved, const [
         HomeQuickAction.monthlyStats,
-        HomeQuickAction.aiSummary,
+        HomeQuickAction.dailyReview,
         HomeQuickAction.resources,
       ]);
     });
@@ -118,8 +118,8 @@ void main() {
 
       expect(resolved, const [
         HomeQuickAction.monthlyStats,
-        HomeQuickAction.aiSummary,
         HomeQuickAction.dailyReview,
+        HomeQuickAction.collections,
       ]);
     });
 

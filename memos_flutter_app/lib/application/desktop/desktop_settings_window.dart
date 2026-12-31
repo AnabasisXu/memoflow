@@ -11,9 +11,6 @@ import '../../core/top_toast.dart';
 abstract interface class DesktopSettingsWindowRouteIntent {}
 
 enum DesktopSettingsWindowTarget {
-  ai,
-  aiProvider,
-  quickPrompts,
   desktopShortcuts,
   templates,
   memoToolbar,
@@ -35,9 +32,6 @@ enum DesktopSettingsWindowTarget {
 
   String get payloadValue {
     return switch (this) {
-      DesktopSettingsWindowTarget.ai => 'ai',
-      DesktopSettingsWindowTarget.aiProvider => 'aiProvider',
-      DesktopSettingsWindowTarget.quickPrompts => 'quickPrompts',
       DesktopSettingsWindowTarget.desktopShortcuts => 'desktopShortcuts',
       DesktopSettingsWindowTarget.templates => 'templates',
       DesktopSettingsWindowTarget.memoToolbar => 'memoToolbar',
@@ -71,9 +65,6 @@ enum DesktopSettingsWindowTarget {
     };
     if (value is! String) return null;
     return switch (value) {
-      'ai' => DesktopSettingsWindowTarget.ai,
-      'aiProvider' => DesktopSettingsWindowTarget.aiProvider,
-      'quickPrompts' => DesktopSettingsWindowTarget.quickPrompts,
       'desktopShortcuts' => DesktopSettingsWindowTarget.desktopShortcuts,
       'templates' => DesktopSettingsWindowTarget.templates,
       'memoToolbar' => DesktopSettingsWindowTarget.memoToolbar,

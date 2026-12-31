@@ -28,7 +28,6 @@ import '../../core/memoflow_palette.dart';
 import '../../core/platform_layout.dart';
 import '../../core/sync_error_presenter.dart';
 import '../../core/top_toast.dart';
-import '../../data/ai/ai_semantic_memo_search_service.dart';
 import '../../data/logs/log_manager.dart';
 import '../../data/models/app_preferences.dart';
 import '../../data/models/compose_draft.dart';
@@ -74,7 +73,6 @@ import '../home/home_quick_action_navigation.dart';
 import '../notifications/notifications_screen.dart';
 import '../reminders/memo_reminder_editor_screen.dart';
 import '../resources/resources_screen.dart';
-import '../review/ai_summary_screen.dart';
 import '../review/daily_review_screen.dart';
 import '../stats/stats_screen.dart';
 import '../sync/sync_queue_screen.dart';
@@ -317,12 +315,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
   TextEditingController get debugSearchController => _searchController;
 
   @visibleForTesting
-  bool get debugAiSearchActive => _aiSearchActive;
-
-  @visibleForTesting
-  void debugStartAiSearch() => _startAiSearch();
-
-  @visibleForTesting
   DateTime? get debugEffectiveDayFilter => _effectiveDayFilter;
 
   @visibleForTesting
@@ -346,7 +338,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
       shortcuts: const <Shortcut>[],
       selectedShortcutId: _selectedShortcutId,
       selectedQuickSearchKind: _selectedQuickSearchKind,
-      aiSearchActive: _aiSearchActive,
       resolvedTag: _activeTagFilter,
       advancedFilters: _advancedSearchFilters,
       sortOrder: _headerController.querySortOrder,
@@ -376,7 +367,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
   String? get _selectedShortcutId => _headerController.selectedShortcutId;
   QuickSearchKind? get _selectedQuickSearchKind =>
       _headerController.selectedQuickSearchKind;
-  bool get _aiSearchActive => _headerController.aiSearchActive;
   AdvancedSearchFilters get _advancedSearchFilters =>
       _headerController.advancedSearchFilters;
   String? get _activeTagFilter => _headerController.activeTagFilter;
@@ -1625,7 +1615,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
             required resolvedTag,
             required useShortcutFilter,
             required useQuickSearch,
-            required useAiSearch,
             required useRemoteSearch,
             required startTimeSec,
             required endTimeSecExclusive,
@@ -1643,7 +1632,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
                   resolvedTag: resolvedTag,
                   useShortcutFilter: useShortcutFilter,
                   useQuickSearch: useQuickSearch,
-                  useAiSearch: useAiSearch,
                   useRemoteSearch: useRemoteSearch,
                   startTimeSec: startTimeSec,
                   endTimeSecExclusive: endTimeSecExclusive,
@@ -1766,7 +1754,7 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
       windowManager.addListener(this);
       unawaited(_routeDelegate.syncDesktopWindowState());
     }
-    if (isDesktopShortcutEnabled()) {
+    if (isKeyboardShortcutEnabled()) {
       HardwareKeyboard.instance.addHandler(_handleDesktopShortcuts);
     }
   }
@@ -1790,7 +1778,7 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
     if (Platform.isWindows) {
       windowManager.removeListener(this);
     }
-    if (isDesktopShortcutEnabled()) {
+    if (isKeyboardShortcutEnabled()) {
       HardwareKeyboard.instance.removeHandler(_handleDesktopShortcuts);
     }
     _inlineComposeDraftTimer?.cancel();
@@ -2021,12 +2009,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
             AppDrawerDestination.collections,
           );
           return;
-        case HomeQuickAction.aiSummary:
-          embeddedNavigationHost.handleDrawerDestination(
-            context,
-            AppDrawerDestination.aiSummary,
-          );
-          return;
         case HomeQuickAction.dailyReview:
           embeddedNavigationHost.handleDrawerDestination(
             context,
@@ -2085,7 +2067,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
       HomeQuickAction.none => null,
       HomeQuickAction.monthlyStats => const StatsScreen(),
       HomeQuickAction.collections => const CollectionsScreen(),
-      HomeQuickAction.aiSummary => const AiSummaryScreen(),
       HomeQuickAction.dailyReview => const DailyReviewScreen(),
       HomeQuickAction.explore => const ExploreScreen(),
       HomeQuickAction.notifications => const NotificationsScreen(),
@@ -2528,7 +2509,7 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
   }
 
   bool _isDesktopShortcutRouteActive() {
-    if (!mounted || !isDesktopShortcutEnabled()) return false;
+    if (!mounted || !isKeyboardShortcutEnabled()) return false;
     final route = ModalRoute.of(context);
     if (route != null && !route.isCurrent) return false;
     return !ref.read(appLockProvider).locked;
@@ -2758,109 +2739,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
     _headerController.closeSearch(
       clearGlobalFocus: () => FocusScope.of(context).unfocus(),
     );
-  }
-
-  void _startAiSearch() {
-    final query = _searchController.text.trim();
-    if (query.isEmpty || _aiSearchActive) return;
-    unawaited(_startAiSearchWithPreflight(query));
-  }
-
-  Future<void> _startAiSearchWithPreflight(String query) async {
-    final aiSearchQuery = _buildAiSearchPreflightQuery(query);
-    if (aiSearchQuery == null) return;
-    AiSemanticMemoSearchIndexPreflight preflight;
-    try {
-      preflight = await ref.read(
-        aiSearchIndexPreflightProvider(aiSearchQuery).future,
-      );
-    } on AiSemanticMemoSearchConfigurationException {
-      _activateAiSearch(query);
-      return;
-    } catch (error, stackTrace) {
-      _logManager.warn(
-        'AI search index preflight failed; continuing with AI search flow',
-        error: error,
-        stackTrace: stackTrace,
-        context: <String, Object?>{'queryLength': query.length},
-      );
-      _activateAiSearch(query);
-      return;
-    }
-    if (!mounted || _searchController.text.trim() != query) return;
-    if (preflight.needsIndexing) {
-      final confirmed = await _confirmAiSearchIndexing(preflight);
-      if (!confirmed || !mounted || _searchController.text.trim() != query) {
-        return;
-      }
-    }
-    _activateAiSearch(query);
-  }
-
-  AiSearchMemosQuery? _buildAiSearchPreflightQuery(String query) {
-    final trimmed = query.trim();
-    if (trimmed.isEmpty) return null;
-    final dayRange = _aiSearchDayRangeSeconds(_effectiveDayFilter);
-    return (
-      searchQuery: trimmed,
-      state: widget.state,
-      tag: _activeTagFilter,
-      startTimeSec: dayRange?.startSec,
-      endTimeSecExclusive: dayRange?.endSecExclusive,
-      advancedFilters: _advancedSearchFilters,
-      pageSize: _pageSize,
-    );
-  }
-
-  ({int startSec, int endSecExclusive})? _aiSearchDayRangeSeconds(
-    DateTime? day,
-  ) {
-    if (day == null) return null;
-    final localDay = DateTime(day.year, day.month, day.day);
-    final nextDay = localDay.add(const Duration(days: 1));
-    return (
-      startSec: localDay.toUtc().millisecondsSinceEpoch ~/ 1000,
-      endSecExclusive: nextDay.toUtc().millisecondsSinceEpoch ~/ 1000,
-    );
-  }
-
-  Future<bool> _confirmAiSearchIndexing(
-    AiSemanticMemoSearchIndexPreflight preflight,
-  ) async {
-    final legacy = context.t.strings.legacy;
-    final message = preflight.usesRemoteBackend
-        ? legacy.msg_ai_search_index_confirm_remote_message
-        : legacy.msg_ai_search_index_confirm_local_message;
-    return await showPlatformAlertDialog<bool>(
-          context: context,
-          title: legacy.msg_ai_search_index_confirm_title,
-          message: message,
-          details: legacy.msg_ai_search_index_confirm_token_estimate(
-            count: preflight.estimatedTokenCount,
-          ),
-          actions: [
-            PlatformDialogAction<bool>(
-              value: false,
-              label: legacy.msg_cancel_2,
-            ),
-            PlatformDialogAction<bool>(
-              value: true,
-              label: legacy.msg_ai_search_index_confirm_continue,
-              isDefault: true,
-            ),
-          ],
-        ) ??
-        false;
-  }
-
-  void _activateAiSearch(String query) {
-    if (!mounted || _searchController.text.trim() != query) return;
-    ref.read(searchHistoryProvider.notifier).add(query);
-    _headerController.startAiSearch();
-  }
-
-  void _stopAiSearch() {
-    _headerController.stopAiSearch();
   }
 
   Future<void> _openAdvancedSearchSheet() async {
@@ -3339,10 +3217,8 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
   Future<void> _handleRefresh({
     required bool useShortcutFilter,
     required bool useQuickSearch,
-    required bool useAiSearch,
     required ShortcutMemosQuery? shortcutQuery,
     required QuickSearchMemosQuery? quickSearchQuery,
-    required AiSearchMemosQuery? aiSearchQuery,
   }) async {
     final initialContext = context;
     final scanner = ref.read(localLibraryScannerProvider);
@@ -3392,8 +3268,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
       ref.invalidate(shortcutMemosProvider(shortcutQuery));
     } else if (useQuickSearch && quickSearchQuery != null) {
       ref.invalidate(quickSearchMemosProvider(quickSearchQuery));
-    } else if (useAiSearch && aiSearchQuery != null) {
-      ref.invalidate(aiSearchMemosProvider(aiSearchQuery));
     }
   }
 
@@ -3547,7 +3421,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
       shortcuts: shortcuts,
       selectedShortcutId: _selectedShortcutId,
       selectedQuickSearchKind: _selectedQuickSearchKind,
-      aiSearchActive: _aiSearchActive,
       resolvedTag: _activeTagFilter,
       advancedFilters: _advancedSearchFilters,
       sortOrder: _headerController.querySortOrder,
@@ -3571,13 +3444,11 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
     final resolvedTag = queryState.resolvedTag;
     final useShortcutFilter = queryState.useShortcutFilter;
     final useQuickSearch = queryState.useQuickSearch;
-    final useAiSearch = queryState.useAiSearch;
     final useRemoteSearch = queryState.useRemoteSearch;
     final shortcutFilter = queryState.shortcutFilter;
     final selectedQuickSearchKind = queryState.selectedQuickSearchKind;
     final shortcutQuery = queryState.shortcutQuery;
     final quickSearchQuery = queryState.quickSearchQuery;
-    final aiSearchQuery = queryState.aiSearchQuery;
     final queryKey = queryState.queryKey;
 
     final previousQueryKey = _paginationKey;
@@ -3615,9 +3486,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
       ),
       MemosListMemoSourceKind.quickSearch => ref.watch(
         quickSearchMemosProvider(quickSearchQuery!),
-      ),
-      MemosListMemoSourceKind.aiSearch => ref.watch(
-        aiSearchMemosProvider(aiSearchQuery!),
       ),
       MemosListMemoSourceKind.remoteSearch => ref.watch(
         remoteSearchMemosProvider(queryState.baseQuery),
@@ -3696,7 +3564,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
         !useRemoteSearch &&
         !useShortcutFilter &&
         !useQuickSearch &&
-        !useAiSearch &&
         widget.state == 'NORMAL' &&
         searchQuery.trim().isEmpty &&
         (resolvedTag == null || resolvedTag.trim().isEmpty) &&
@@ -3719,7 +3586,7 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
       final listSignature =
           '${widget.state}|${resolvedTag ?? ''}|${searchQuery.trim()}|${shortcutFilter.trim()}|'
           '${useShortcutFilter ? 1 : 0}|${selectedQuickSearchKind?.name ?? ''}|'
-          '${useQuickSearch ? 1 : 0}|${useAiSearch ? 1 : 0}|${queryState.startTimeSec ?? ''}|${queryState.endTimeSecExclusive ?? ''}|'
+          '${useQuickSearch ? 1 : 0}|${queryState.startTimeSec ?? ''}|${queryState.endTimeSecExclusive ?? ''}|'
           '${queryState.enableHomeSort ? _sortOption.name : 'default'}|'
           '${queryState.advancedFilters.signature}';
       _animatedListController.syncAnimatedMemos(
@@ -3785,7 +3652,7 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
       enableTitleMenu: widget.enableTitleMenu,
       searching: _searching,
       sessionHasAccount: session?.currentAccount != null,
-      desktopShortcutEnabled: isDesktopShortcutEnabled(),
+      desktopShortcutEnabled: isKeyboardShortcutEnabled(),
       hasVisibleMemos: visibleMemos.isNotEmpty,
       guideState: sceneGuideState,
       presentedListGuideId: _presentedListGuideId,
@@ -3864,7 +3731,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
       visibleMemos: visibleMemos,
       useShortcutFilter: useShortcutFilter,
       useQuickSearch: useQuickSearch,
-      useAiSearch: useAiSearch,
       useRemoteSearch: useRemoteSearch,
       shortcutFilter: shortcutFilter,
       quickSearchKind: selectedQuickSearchKind,
@@ -3887,7 +3753,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
       resolvedTag: resolvedTag,
       useShortcutFilter: useShortcutFilter,
       useQuickSearch: useQuickSearch,
-      useAiSearch: useAiSearch,
       useRemoteSearch: useRemoteSearch,
       startTimeSec: queryState.startTimeSec,
       endTimeSecExclusive: queryState.endTimeSecExclusive,
@@ -4567,10 +4432,8 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
         onRefresh: () => _handleRefresh(
           useShortcutFilter: useShortcutFilter,
           useQuickSearch: useQuickSearch,
-          useAiSearch: useAiSearch,
           shortcutQuery: shortcutQuery,
           quickSearchQuery: quickSearchQuery,
-          aiSearchQuery: aiSearchQuery,
         ),
         onScrollNotification: _handleViewportScrollNotification,
         onPointerSignal: _handleViewportPointerSignal,
@@ -4580,8 +4443,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
         onOpenSearch: _openSearch,
         onToggleDesktopHeaderSearch: _toggleDesktopHeaderSearch,
         onToggleQuickSearchKind: _headerController.toggleQuickSearchKind,
-        onStartAiSearch: _startAiSearch,
-        onStopAiSearch: _stopAiSearch,
         onDismissGuide: () {
           if (activeListGuideId == null) return;
           _markSceneGuideSeen(activeListGuideId);
