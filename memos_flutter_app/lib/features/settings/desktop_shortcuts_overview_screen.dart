@@ -13,14 +13,14 @@ String _desktopShortcutActionLabel(
       return context.t.strings.legacy.msg_search;
     case DesktopShortcutAction.quickRecord:
       return context.t.strings.legacy.msg_quick_record;
-    case DesktopShortcutAction.quickInput:
-      return context.t.strings.legacy.msg_focus_input_area;
     case DesktopShortcutAction.toggleSidebar:
       return context.t.strings.legacy.msg_toggle_sidebar;
     case DesktopShortcutAction.refresh:
       return context.t.strings.legacy.msg_refresh;
     case DesktopShortcutAction.backHome:
       return context.t.strings.legacy.msg_back_home;
+    case DesktopShortcutAction.back:
+      return context.t.strings.legacy.msg_back;
     case DesktopShortcutAction.openSettings:
       return context.t.strings.legacy.msg_open_settings;
     case DesktopShortcutAction.enableAppLock:
@@ -52,14 +52,43 @@ String _desktopShortcutActionLabel(
   }
 }
 
-class DesktopShortcutsOverviewScreen extends StatelessWidget {
+class DesktopShortcutsOverviewScreen extends StatefulWidget {
   const DesktopShortcutsOverviewScreen({super.key, required this.bindings});
 
   final Map<DesktopShortcutAction, DesktopShortcutBinding> bindings;
 
   @override
+  State<DesktopShortcutsOverviewScreen> createState() =>
+      _DesktopShortcutsOverviewScreenState();
+}
+
+class _DesktopShortcutsOverviewScreenState
+    extends State<DesktopShortcutsOverviewScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<({String action, String key})> _filterItems(
+    List<({String action, String key})> items,
+  ) {
+    final query = _query.trim().toLowerCase();
+    if (query.isEmpty) return items;
+    return [
+      for (final item in items)
+        if (item.action.toLowerCase().contains(query) ||
+            item.key.toLowerCase().contains(query))
+          item,
+    ];
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final resolved = normalizeDesktopShortcutBindings(bindings);
+    final resolved = normalizeDesktopShortcutBindings(widget.bindings);
     final tokens = settingsPageTokens(context);
     final textMain = tokens.textMain;
     final textMuted = tokens.textMuted;
@@ -77,7 +106,7 @@ class DesktopShortcutsOverviewScreen extends StatelessWidget {
       ];
     }
 
-    final editorItems = <({String action, String key})>[
+    final editorItems = _filterItems(<({String action, String key})>[
       (action: context.t.strings.legacy.msg_copy, key: '$primary + C'),
       (action: context.t.strings.legacy.msg_paste, key: '$primary + V'),
       (action: context.t.strings.legacy.msg_cut, key: '$primary + X'),
@@ -89,9 +118,9 @@ class DesktopShortcutsOverviewScreen extends StatelessWidget {
                     '${context.t.strings.legacy.msg_shift_enter_supported(binding: desktopShiftEnterShortcutLabel())}'
               : desktopShortcutBindingLabel(resolved[action]!),
         ),
-    ];
+    ]);
 
-    final globalItems = <({String action, String key})>[
+    final globalItems = _filterItems(<({String action, String key})>[
       for (final action in desktopShortcutGlobalActionsForPlatform())
         (
           action: _desktopShortcutActionLabel(context, action),
@@ -99,28 +128,64 @@ class DesktopShortcutsOverviewScreen extends StatelessWidget {
               ? '${desktopShortcutBindingLabel(resolved[action]!)} / F1'
               : desktopShortcutBindingLabel(resolved[action]!),
         ),
-    ];
+    ]);
+    final hasNoMatches =
+        _query.trim().isNotEmpty &&
+        editorItems.isEmpty &&
+        globalItems.isEmpty;
 
     return SettingsPage(
       title: Text(context.t.strings.legacy.msg_shortcuts_overview),
       children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: TextField(
+            controller: _searchController,
+            onChanged: (value) => setState(() => _query = value),
+            decoration: InputDecoration(
+              hintText: context.t.strings.legacy.msg_search,
+              hintStyle: TextStyle(color: textMuted),
+              prefixIcon: Icon(Icons.search, color: textMuted),
+              filled: true,
+              fillColor: tokens.rowBackground,
+              isDense: true,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+        ),
         SettingsInfoRow(
           description: context.t.strings.legacy.msg_action_shortcut,
         ),
         const SizedBox(height: 12),
-        SettingsSection(
-          header: SettingsSectionHeader(
-            title: context.t.strings.legacy.msg_editor,
-          ),
-          children: buildRows(editorItems),
-        ),
-        const SizedBox(height: 12),
-        SettingsSection(
-          header: SettingsSectionHeader(
-            title: context.t.strings.legacy.msg_global,
-          ),
-          children: buildRows(globalItems),
-        ),
+        if (hasNoMatches)
+          SettingsSection(
+            children: [
+              SettingsInfoRow(
+                description: context.t.strings.legacy.msg_no_results_found,
+              ),
+            ],
+          )
+        else ...[
+          if (editorItems.isNotEmpty)
+            SettingsSection(
+              header: SettingsSectionHeader(
+                title: context.t.strings.legacy.msg_editor,
+              ),
+              children: buildRows(editorItems),
+            ),
+          if (editorItems.isNotEmpty && globalItems.isNotEmpty)
+            const SizedBox(height: 12),
+          if (globalItems.isNotEmpty)
+            SettingsSection(
+              header: SettingsSectionHeader(
+                title: context.t.strings.legacy.msg_global,
+              ),
+              children: buildRows(globalItems),
+            ),
+        ],
       ],
     );
   }

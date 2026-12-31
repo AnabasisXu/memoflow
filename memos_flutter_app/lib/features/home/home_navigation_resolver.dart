@@ -2,9 +2,7 @@ import '../../data/models/home_navigation_preferences.dart';
 
 const List<HomeRootDestination> kHomeRootDestinationPickerOrder = [
   HomeRootDestination.memos,
-  HomeRootDestination.collections,
   HomeRootDestination.explore,
-  HomeRootDestination.dailyReview,
   HomeRootDestination.settings,
   HomeRootDestination.draftBox,
   HomeRootDestination.resources,
@@ -14,8 +12,6 @@ const List<HomeRootDestination> kHomeRootDestinationPickerOrder = [
 
 const List<HomeRootDestination> _kHomeRootDestinationFallbackOrder = [
   HomeRootDestination.memos,
-  HomeRootDestination.collections,
-  HomeRootDestination.dailyReview,
   HomeRootDestination.settings,
   HomeRootDestination.draftBox,
   HomeRootDestination.resources,
@@ -79,8 +75,6 @@ bool isHomeRootDestinationAvailable(
     HomeRootDestination.none => true,
     HomeRootDestination.explore => hasAccount,
     HomeRootDestination.memos ||
-    HomeRootDestination.collections ||
-    HomeRootDestination.dailyReview ||
     HomeRootDestination.settings ||
     HomeRootDestination.draftBox ||
     HomeRootDestination.resources ||

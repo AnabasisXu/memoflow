@@ -251,9 +251,6 @@ extension _StartupCoordinatorDecision on StartupCoordinator {
 
   void _handlePrefsLaunchAction(_StartupSnapshot snapshot) {
     switch (snapshot.settings.device.launchAction) {
-      case LaunchAction.dailyReview:
-        _appNavigator.openDailyReview();
-        break;
       case LaunchAction.explore:
         if (!snapshot.hasAccount) break;
         _appNavigator.openExplore();

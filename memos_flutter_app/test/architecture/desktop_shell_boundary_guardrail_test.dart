@@ -366,13 +366,11 @@ void main() {
       // while they are being migrated onto DesktopDestinationShell/kernel
       // presentation models.
       'lib/features/about/about_screen.dart:shouldUseDesktopSidePaneLayout(',
-      'lib/features/collections/collections_screen.dart:shouldUseDesktopSidePaneLayout(',
       'lib/features/explore/explore_screen.dart:shouldUseDesktopSidePaneLayout(',
       'lib/features/memos/draft_box_screen.dart:shouldUseDesktopSidePaneLayout(',
       'lib/features/memos/recycle_bin_screen.dart:shouldUseDesktopSidePaneLayout(',
       'lib/features/notifications/notifications_screen.dart:shouldUseDesktopSidePaneLayout(',
       'lib/features/resources/resources_screen.dart:shouldUseDesktopSidePaneLayout(',
-      'lib/features/review/daily_review_screen.dart:shouldUseDesktopSidePaneLayout(',
       'lib/features/settings/settings_screen.dart:shouldUseDesktopSidePaneLayout(',
       'lib/features/tags/tags_screen.dart:shouldUseDesktopSidePaneLayout(',
       // Explore still owns a legacy Windows preview-pane mapping until its

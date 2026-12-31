@@ -5,18 +5,12 @@ import 'package:memos_flutter_app/features/home/home_navigation_host.dart';
 import 'package:memos_flutter_app/features/home/home_quick_action_navigation.dart';
 
 void main() {
-  test('desktop quick stats and notifications map to utility views', () {
-    final stats = resolveHomeQuickActionNavigationTarget(
-      action: HomeQuickAction.monthlyStats,
-      useDesktopHomeNavigation: true,
-    );
+  test('desktop quick notifications map to utility views', () {
     final notifications = resolveHomeQuickActionNavigationTarget(
       action: HomeQuickAction.notifications,
       useDesktopHomeNavigation: true,
     );
 
-    expect(stats.kind, HomeQuickActionNavigationKind.desktopUtility);
-    expect(stats.desktopUtilityView, DesktopHomeUtilityView.stats);
     expect(notifications.kind, HomeQuickActionNavigationKind.desktopUtility);
     expect(
       notifications.desktopUtilityView,
@@ -26,8 +20,6 @@ void main() {
 
   test('desktop quick top-level actions map to drawer destinations', () {
     final expectedDestinations = <HomeQuickAction, AppDrawerDestination>{
-      HomeQuickAction.dailyReview: AppDrawerDestination.dailyReview,
-      HomeQuickAction.collections: AppDrawerDestination.collections,
       HomeQuickAction.resources: AppDrawerDestination.resources,
       HomeQuickAction.archived: AppDrawerDestination.archived,
       HomeQuickAction.explore: AppDrawerDestination.explore,

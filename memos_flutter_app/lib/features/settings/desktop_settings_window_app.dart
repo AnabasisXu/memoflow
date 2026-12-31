@@ -38,7 +38,6 @@ import '../../state/system/session_provider.dart';
 import '../../state/webdav/webdav_backup_provider.dart';
 import '../../data/models/local_library.dart';
 import '../../state/settings/workspace_preferences_provider.dart';
-import '../stats/stats_screen.dart';
 import '../import/import_flow_screens.dart';
 import '../updates/release_notes_screen.dart';
 import 'about_us_screen.dart';
@@ -883,7 +882,6 @@ enum _DesktopSettingsPane {
   about,
   supportMemoFlow,
   userGuide,
-  stats,
   widgets,
   apiPlugins,
 }
@@ -1409,7 +1407,6 @@ class _DesktopPaneContent extends StatelessWidget {
       _DesktopSettingsPane.userGuide => const UserGuideScreen(
         showBackButton: false,
       ),
-      _DesktopSettingsPane.stats => const StatsScreen(showBackButton: false),
       _DesktopSettingsPane.widgets => const WidgetsScreen(
         showBackButton: false,
       ),

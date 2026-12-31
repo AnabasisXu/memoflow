@@ -24,6 +24,7 @@ import 'application/widgets/home_widgets_updater.dart';
 import 'core/app_localization.dart';
 import 'core/app_theme.dart';
 import 'core/app_typography_policy.dart';
+import 'core/desktop/back_shortcut_listener.dart';
 import 'core/macos_menu_command_channel.dart';
 import 'core/startup_timing.dart';
 import 'core/font_loader.dart' as app_font;
@@ -931,9 +932,13 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
               ),
               onPointerSignal: (_) => _desktopWindowManager
                   .notifyUserInteraction(source: 'pointer_signal'),
-              child: AppLockGate(
+              child: DesktopBackShortcutListener(
                 navigatorKey: _navigatorKey,
-                child: child ?? const SizedBox.shrink(),
+                bindings: devicePrefs.desktopShortcutBindings,
+                child: AppLockGate(
+                  navigatorKey: _navigatorKey,
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
             ),
           );

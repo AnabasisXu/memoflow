@@ -18,14 +18,11 @@ import android.util.Log
 import android.webkit.MimeTypeMap
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.memoflow.hzc073.audio.QuickSpectrumRecorderChannel
-import com.memoflow.hzc073.widgets.DailyReviewWidgetProvider
 import com.memoflow.hzc073.widgets.QuickInputWidgetProvider
 import com.memoflow.hzc073.widgets.StatsWidgetProvider
 import com.memoflow.hzc073.widgets.WidgetCalendarDay
 import com.memoflow.hzc073.widgets.WidgetCalendarHeatScore
 import com.memoflow.hzc073.widgets.WidgetCalendarStore
-import com.memoflow.hzc073.widgets.WidgetDailyReviewItem
-import com.memoflow.hzc073.widgets.WidgetDailyReviewStore
 import com.memoflow.hzc073.widgets.WidgetIntents
 import com.memoflow.hzc073.widgets.WidgetQuickInputStore
 import io.flutter.embedding.android.FlutterActivity
@@ -99,7 +96,6 @@ class MainActivity : FlutterActivity() {
                     }
 
                     val provider = when (type) {
-                        WidgetIntents.ACTION_DAILY_REVIEW -> ComponentName(this, DailyReviewWidgetProvider::class.java)
                         WidgetIntents.ACTION_QUICK_INPUT -> ComponentName(this, QuickInputWidgetProvider::class.java)
                         WidgetIntents.ACTION_CALENDAR -> ComponentName(this, StatsWidgetProvider::class.java)
                         else -> null
@@ -123,34 +119,6 @@ class MainActivity : FlutterActivity() {
                     pendingWidgetLaunch = null
                     result.success(action)
                 }
-                "updateDailyReviewWidget" -> {
-                    val title =
-                        call.argument<String>("title")
-                            ?.trim()
-                            .takeUnless { it.isNullOrEmpty() }
-                            ?: getString(R.string.widget_daily_review_placeholder_title)
-                    val fallbackBody =
-                        call.argument<String>("fallbackBody")
-                            ?.trim()
-                            .takeUnless { it.isNullOrEmpty() }
-                            ?: getString(R.string.widget_daily_review_placeholder_body)
-                    val items = parseDailyReviewItems(call.argument<List<*>>("items"))
-                    val avatarBytes = call.argument<ByteArray>("avatarBytes")
-                    val clearAvatar = call.argument<Boolean>("clearAvatar") ?: false
-                    val localeTag = call.argument<String>("localeTag")?.trim().orEmpty()
-                    WidgetDailyReviewStore.save(
-                        context = this,
-                        title = title,
-                        fallbackBody = fallbackBody,
-                        items = items,
-                        avatarBytes = avatarBytes,
-                        clearAvatar = clearAvatar,
-                        localeTag = localeTag,
-                    )
-                    DailyReviewWidgetProvider.updateAllWidgets(this)
-                    DailyReviewWidgetProvider.ensureRotation(this)
-                    result.success(true)
-                }
                 "updateQuickInputWidget" -> {
                     val hint =
                         call.argument<String>("hint")
@@ -159,12 +127,6 @@ class MainActivity : FlutterActivity() {
                             ?: getString(R.string.widget_quick_input_hint)
                     WidgetQuickInputStore.save(this, hint)
                     QuickInputWidgetProvider.updateAllWidgets(this)
-                    result.success(true)
-                }
-                "advanceDailyReviewWidget" -> {
-                    WidgetDailyReviewStore.advance(this)
-                    DailyReviewWidgetProvider.updateAllWidgets(this)
-                    DailyReviewWidgetProvider.ensureRotation(this)
                     result.success(true)
                 }
                 "updateCalendarWidget" -> {
@@ -207,11 +169,8 @@ class MainActivity : FlutterActivity() {
                     result.success(moveTaskToBack(true))
                 }
                 "clearHomeWidgets" -> {
-                    WidgetDailyReviewStore.clear(this)
                     WidgetQuickInputStore.clear(this)
                     WidgetCalendarStore.clear(this)
-                    DailyReviewWidgetProvider.updateAllWidgets(this)
-                    DailyReviewWidgetProvider.cancelRotation(this)
                     QuickInputWidgetProvider.updateAllWidgets(this)
                     StatsWidgetProvider.updateAllWidgets(this)
                     result.success(true)
@@ -386,20 +345,6 @@ class MainActivity : FlutterActivity() {
     private fun parseStringList(raw: List<*>?): List<String> {
         if (raw == null) return emptyList()
         return raw.mapNotNull { item -> item?.toString()?.takeIf { it.isNotBlank() } }
-    }
-
-    private fun parseDailyReviewItems(raw: List<*>?): List<WidgetDailyReviewItem> {
-        if (raw == null) return emptyList()
-        return raw.mapNotNull { item ->
-            val map = item as? Map<*, *> ?: return@mapNotNull null
-            val excerpt = map["excerpt"]?.toString()?.trim().orEmpty()
-            if (excerpt.isEmpty()) return@mapNotNull null
-            WidgetDailyReviewItem(
-                memoUid = map["memoUid"]?.toString()?.trim()?.takeIf { it.isNotEmpty() },
-                excerpt = excerpt,
-                dateLabel = map["dateLabel"]?.toString()?.trim().orEmpty(),
-            )
-        }
     }
 
     private fun parseCalendarDays(raw: List<*>?): List<WidgetCalendarDay> {

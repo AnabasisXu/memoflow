@@ -59,8 +59,6 @@ import '../../state/system/database_provider.dart';
 import '../../state/system/debug_screenshot_mode_provider.dart';
 import '../../state/system/local_library_provider.dart';
 import '../../state/system/local_library_scanner.dart';
-import '../collections/add_to_collection_sheet.dart';
-import '../collections/collections_screen.dart';
 import '../../state/system/logging_provider.dart';
 import '../../state/system/scene_micro_guide_provider.dart';
 import '../../state/system/session_provider.dart';
@@ -73,8 +71,6 @@ import '../home/home_quick_action_navigation.dart';
 import '../notifications/notifications_screen.dart';
 import '../reminders/memo_reminder_editor_screen.dart';
 import '../resources/resources_screen.dart';
-import '../review/daily_review_screen.dart';
-import '../stats/stats_screen.dart';
 import '../sync/sync_queue_screen.dart';
 import '../tags/tag_edit_sheet.dart';
 import '../voice/voice_record_screen.dart';
@@ -287,6 +283,7 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
   late DesktopHomeUtilityView _desktopHomeUtilityView;
   String? _desktopDraftBoxActiveDraftId;
   DateTime? _desktopHomeDayFilter;
+  String? _keyboardSelectedMemoUid;
   Timer? _scrollPerfIdleTimer;
   _MemosScrollPerfSession? _scrollPerfSession;
   late final VoidCallback _audioPlaybackCoordinatorListener;
@@ -1548,16 +1545,10 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
       invalidateMemoRenderCache: invalidateMemoRenderCacheForUid,
       invalidateMemoMarkdownCache: invalidateMemoMarkdownCacheForUid,
       copyMemoContent: _copyMemoContent,
+      openDetail: (memo) async => _openMemoDetailRoute(memo),
       openEditor: _openMemoEditor,
       openHistory: _openMemoHistory,
       openReminder: _openMemoReminder,
-      openAddToCollection: (memo) async {
-        await showAddMemoToCollectionSheet(
-          context: context,
-          ref: ref,
-          memo: memo,
-        );
-      },
       pickTimeAdjustment: (memo) {
         return showMemoTimeAdjustmentSheet(context: context, memo: memo);
       },
@@ -1660,8 +1651,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
           );
         },
         onFocusSearch: _focusSearchFromShortcut,
-        onOpenQuickInput: () =>
-            unawaited(_routeDelegate.openQuickInputFromShortcut()),
         onOpenQuickRecord: () =>
             unawaited(_routeDelegate.openQuickRecordFromShortcut()),
         onSubmitInlineCompose: () => unawaited(_submitInlineCompose()),
@@ -2001,20 +1990,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
       switch (action) {
         case HomeQuickAction.none:
           return;
-        case HomeQuickAction.monthlyStats:
-          break;
-        case HomeQuickAction.collections:
-          embeddedNavigationHost.handleDrawerDestination(
-            context,
-            AppDrawerDestination.collections,
-          );
-          return;
-        case HomeQuickAction.dailyReview:
-          embeddedNavigationHost.handleDrawerDestination(
-            context,
-            AppDrawerDestination.dailyReview,
-          );
-          return;
         case HomeQuickAction.explore:
           embeddedNavigationHost.handleDrawerDestination(
             context,
@@ -2065,9 +2040,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
 
     final Widget? route = switch (action) {
       HomeQuickAction.none => null,
-      HomeQuickAction.monthlyStats => const StatsScreen(),
-      HomeQuickAction.collections => const CollectionsScreen(),
-      HomeQuickAction.dailyReview => const DailyReviewScreen(),
       HomeQuickAction.explore => const ExploreScreen(),
       HomeQuickAction.notifications => const NotificationsScreen(),
       HomeQuickAction.resources => const ResourcesScreen(),
@@ -2440,6 +2412,46 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
     });
   }
 
+  bool _moveKeyboardSelection({required bool down}) {
+    final memos = _animatedMemos;
+    if (memos.isEmpty) return false;
+    final currentIndex = memos.indexWhere(
+      (memo) => memo.uid == _keyboardSelectedMemoUid,
+    );
+    final int nextIndex;
+    if (currentIndex < 0) {
+      nextIndex = down ? 0 : memos.length - 1;
+    } else {
+      nextIndex = (currentIndex + (down ? 1 : -1)).clamp(
+        0,
+        memos.length - 1,
+      );
+    }
+    final nextUid = memos[nextIndex].uid;
+    if (nextUid != _keyboardSelectedMemoUid) {
+      setState(() => _keyboardSelectedMemoUid = nextUid);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _animatedListController.currentStateFor(nextUid)?.revealInViewport();
+    });
+    return true;
+  }
+
+  Future<void> _openKeyboardSelectedMemoMenu() async {
+    final uid = _keyboardSelectedMemoUid;
+    if (uid == null) return;
+    final memo = _findMemoByUid(_animatedMemos, uid);
+    if (memo == null) return;
+    final action = await showMemoCardActionPopover(
+      context: context,
+      memo: memo,
+      anchorContext: _animatedListController.keyFor(uid).currentContext,
+    );
+    if (!mounted || action == null) return;
+    await _memoActionDelegate.handleMemoAction(memo, action);
+  }
+
   bool _handlePageNavigationShortcut({
     required bool down,
     required String source,
@@ -2615,6 +2627,24 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
         paneState.secondaryPaneMode != DesktopHomeSecondaryPaneMode.none) {
       _closeDesktopPreview();
       return true;
+    }
+
+    final isPlainKey = !primaryPressed && !shiftPressed && !altPressed;
+    if (!textEditingKeyboardOwnerActive && isPlainKey) {
+      if (event.logicalKey == LogicalKeyboardKey.arrowDown ||
+          event.logicalKey == LogicalKeyboardKey.arrowUp) {
+        if (_moveKeyboardSelection(
+          down: event.logicalKey == LogicalKeyboardKey.arrowDown,
+        )) {
+          return true;
+        }
+      }
+      if ((event.logicalKey == LogicalKeyboardKey.enter ||
+              event.logicalKey == LogicalKeyboardKey.numpadEnter) &&
+          _keyboardSelectedMemoUid != null) {
+        unawaited(_openKeyboardSelectedMemoMenu());
+        return true;
+      }
     }
 
     if (!textEditingKeyboardOwnerActive && selectedMemo != null) {
@@ -3073,13 +3103,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
         : AppDrawerDestination.memos;
     if (destination == AppDrawerDestination.memos) {
       _clearDesktopHomeDayFilter();
-    }
-    if (destination == AppDrawerDestination.stats &&
-        _showDesktopHomeUtilityView(DesktopHomeUtilityView.stats)) {
-      if (ref.read(devicePreferencesProvider).hapticsEnabled) {
-        HapticFeedback.selectionClick();
-      }
-      return;
     }
     if (destination == currentDestination &&
         _desktopHomeUtilityView != DesktopHomeUtilityView.none) {
@@ -4312,11 +4335,6 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
         onDraftSelected: (selection) =>
             unawaited(_handleDesktopDraftBoxSelection(selection)),
       ),
-      DesktopHomeUtilityView.stats => StatsScreen(
-        showBackButton: false,
-        presentation: HomeScreenPresentation.desktopEmbedded,
-        onDesktopEmbeddedBack: _clearDesktopHomeUtilityView,
-      ),
     };
     final desktopTrailingActions = <Widget>[
       if (!desktopUtilityActive && sortButton != null) sortButton,
@@ -4471,7 +4489,9 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
             memoCardKey: _animatedListController.keyFor(memo.uid),
             memo: memo,
             heroTag: heroTag,
-            selected: desktopHomePaneState.selectedMemoUid == memo.uid,
+            selected:
+                _keyboardSelectedMemoUid == memo.uid ||
+                desktopHomePaneState.selectedMemoUid == memo.uid,
             animation: animation,
             prefs: prefs,
             outboxStatus: outboxStatus,
@@ -4509,7 +4529,9 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
               if (prefs.hapticsEnabled) {
                 HapticFeedback.selectionClick();
               }
-              _openMemoDetailRoute(memo, heroTag: heroTag);
+              unawaited(
+                _memoActionDelegate.handleMemoAction(memo, MemoCardAction.edit),
+              );
             },
             onTapDown: enableDesktopPreviewInteraction
                 ? (_) {

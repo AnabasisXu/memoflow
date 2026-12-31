@@ -31,12 +31,12 @@ void main() {
       final action = StartupCoordinator.debugSelectStartupActionName(
         hasPendingShare: false,
         hasPendingWidget: true,
-        launchAction: LaunchAction.dailyReview,
+        launchAction: LaunchAction.explore,
       );
       final reason = StartupCoordinator.debugSelectStartupReason(
         hasPendingShare: false,
         hasPendingWidget: true,
-        launchAction: LaunchAction.dailyReview,
+        launchAction: LaunchAction.explore,
       );
 
       expect(action, 'widget');

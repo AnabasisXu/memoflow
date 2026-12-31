@@ -7,13 +7,11 @@ void main() {
     'migrated desktop destination pages use the unified destination shell',
     () async {
       const migratedPages = <String>[
-        'lib/features/review/daily_review_screen.dart',
         'lib/features/explore/explore_screen.dart',
         'lib/features/tags/tags_screen.dart',
         'lib/features/resources/resources_screen.dart',
         'lib/features/notifications/notifications_screen.dart',
         'lib/features/about/about_screen.dart',
-        'lib/features/collections/collections_screen.dart',
         'lib/features/memos/recycle_bin_screen.dart',
         'lib/features/settings/settings_screen.dart',
       ];

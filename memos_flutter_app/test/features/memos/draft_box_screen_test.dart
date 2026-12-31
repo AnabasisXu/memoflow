@@ -36,7 +36,6 @@ import 'package:memos_flutter_app/features/home/app_drawer.dart';
 import 'package:memos_flutter_app/features/home/home_entry_screen.dart';
 import 'package:memos_flutter_app/features/home/home_navigation_host.dart';
 import 'package:memos_flutter_app/features/home/desktop/desktop_destination_shell.dart';
-import 'package:memos_flutter_app/features/collections/collections_screen.dart';
 import 'package:memos_flutter_app/features/memos/draft_box_navigation_screen.dart';
 import 'package:memos_flutter_app/features/memos/draft_box_screen.dart';
 import 'package:memos_flutter_app/features/memos/memo_editor_screen.dart';
@@ -45,8 +44,6 @@ import 'package:memos_flutter_app/features/memos/note_input_sheet.dart';
 import 'package:memos_flutter_app/features/memos/widgets/draft_box_memo_card.dart';
 import 'package:memos_flutter_app/i18n/strings.g.dart';
 import 'package:memos_flutter_app/state/memos/compose_draft_provider.dart';
-import 'package:memos_flutter_app/state/collections/collection_resolver.dart';
-import 'package:memos_flutter_app/state/collections/collections_provider.dart';
 import 'package:memos_flutter_app/state/memos/memo_composer_state.dart';
 import 'package:memos_flutter_app/state/memos/memo_editor_controller.dart';
 import 'package:memos_flutter_app/state/memos/memo_editor_draft_provider.dart';
@@ -659,74 +656,6 @@ void main() {
     expect(find.text('bottom-nav-home'), findsNothing);
   });
 
-  testWidgets('standalone Collections back returns to HomeEntryScreen', (
-    tester,
-  ) async {
-    final container = _buildNavigationContainer(
-      _FakeComposeDraftRepository(const []),
-    );
-    addTearDown(container.dispose);
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: TranslationProvider(
-          child: MaterialApp(
-            locale: AppLocale.en.flutterLocale,
-            supportedLocales: AppLocaleUtils.supportedLocales,
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            home: const MediaQuery(
-              data: MediaQueryData(size: Size(430, 900)),
-              child: CollectionsScreen(),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-
-    expect(find.text('classic-home'), findsOneWidget);
-    expect(find.byType(CollectionsScreen), findsNothing);
-    expect(find.text('bottom-nav-home'), findsNothing);
-  });
-
-  testWidgets('embedded Collections back delegates to host', (tester) async {
-    final container = _buildNavigationContainer(
-      _FakeComposeDraftRepository(const []),
-    );
-    addTearDown(container.dispose);
-    final host = _TestHomeEmbeddedNavigationHost();
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: TranslationProvider(
-          child: MaterialApp(
-            locale: AppLocale.en.flutterLocale,
-            supportedLocales: AppLocaleUtils.supportedLocales,
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            home: MediaQuery(
-              data: const MediaQueryData(size: Size(430, 900)),
-              child: CollectionsScreen(embeddedNavigationHost: host),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-
-    expect(host.backToPrimaryCount, 1);
-    expect(find.byType(CollectionsScreen), findsOneWidget);
-    expect(find.text('classic-home'), findsNothing);
-    expect(find.text('bottom-nav-home'), findsNothing);
-  });
-
   testWidgets('edit drafts show label and open memo editor from navigation', (
     tester,
   ) async {
@@ -1012,11 +941,6 @@ ProviderContainer _buildNavigationContainer(
       tagColorLookupProvider.overrideWith(
         (ref) => TagColorLookup(const <TagStat>[]),
       ),
-      collectionsDashboardProvider.overrideWith(
-        (ref) => AsyncValue.data(<MemoCollectionDashboardItem>[
-          _buildCollectionDashboardItem(),
-        ]),
-      ),
       userGeneralSettingProvider.overrideWith(
         (ref) async => const UserGeneralSetting(),
       ),
@@ -1024,34 +948,6 @@ ProviderContainer _buildNavigationContainer(
       appSessionProvider.overrideWith((ref) => _TestSessionController()),
       syncCoordinatorProvider.overrideWith((ref) => _NoopSyncFacade()),
     ],
-  );
-}
-
-MemoCollectionDashboardItem _buildCollectionDashboardItem() {
-  return MemoCollectionDashboardItem(
-    collection: MemoCollection.createSmart(
-      id: 'smart-1',
-      title: 'Reading shelf',
-      rules: const CollectionRuleSet(
-        tagPaths: <String>['reading'],
-        tagMatchMode: CollectionTagMatchMode.any,
-        includeDescendants: true,
-        visibility: CollectionVisibilityScope.all,
-        dateRule: CollectionDateRule.defaults,
-        attachmentRule: CollectionAttachmentRule.any,
-        pinnedOnly: false,
-      ),
-    ),
-    preview: MemoCollectionPreview(
-      itemCount: 1,
-      imageItemCount: 0,
-      latestUpdateTime: DateTime(2024, 2, 1),
-      sampleItems: const [],
-      coverAttachment: null,
-      effectiveAccentColorHex: null,
-      ruleSummary: '#reading / Any tag',
-    ),
-    items: const [],
   );
 }
 

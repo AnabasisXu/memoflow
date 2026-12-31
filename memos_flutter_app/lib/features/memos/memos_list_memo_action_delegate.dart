@@ -17,10 +17,10 @@ class MemosListMemoActionDelegate {
     required void Function(String memoUid) invalidateMemoRenderCache,
     required void Function(String memoUid) invalidateMemoMarkdownCache,
     required Future<void> Function(LocalMemo memo) copyMemoContent,
+    required Future<void> Function(LocalMemo memo) openDetail,
     required Future<void> Function(LocalMemo memo) openEditor,
     required Future<void> Function(LocalMemo memo) openHistory,
     required Future<void> Function(LocalMemo memo) openReminder,
-    required Future<void> Function(LocalMemo memo) openAddToCollection,
     required Future<DateTime?> Function(LocalMemo memo) pickTimeAdjustment,
     required Future<void> Function(String toastMessage) handleRestoreSuccess,
     required void Function(String message) showTopToast,
@@ -33,10 +33,10 @@ class MemosListMemoActionDelegate {
        _invalidateMemoRenderCache = invalidateMemoRenderCache,
        _invalidateMemoMarkdownCache = invalidateMemoMarkdownCache,
        _copyMemoContent = copyMemoContent,
+       _openDetail = openDetail,
        _openEditor = openEditor,
        _openHistory = openHistory,
        _openReminder = openReminder,
-       _openAddToCollection = openAddToCollection,
        _pickTimeAdjustment = pickTimeAdjustment,
        _handleRestoreSuccess = handleRestoreSuccess,
        _showTopToast = showTopToast,
@@ -50,10 +50,10 @@ class MemosListMemoActionDelegate {
   final void Function(String memoUid) _invalidateMemoRenderCache;
   final void Function(String memoUid) _invalidateMemoMarkdownCache;
   final Future<void> Function(LocalMemo memo) _copyMemoContent;
+  final Future<void> Function(LocalMemo memo) _openDetail;
   final Future<void> Function(LocalMemo memo) _openEditor;
   final Future<void> Function(LocalMemo memo) _openHistory;
   final Future<void> Function(LocalMemo memo) _openReminder;
-  final Future<void> Function(LocalMemo memo) _openAddToCollection;
   final Future<DateTime?> Function(LocalMemo memo) _pickTimeAdjustment;
   final Future<void> Function(String toastMessage) _handleRestoreSuccess;
   final void Function(String message) _showTopToast;
@@ -196,6 +196,9 @@ class MemosListMemoActionDelegate {
 
   Future<void> handleMemoAction(LocalMemo memo, MemoCardAction action) async {
     switch (action) {
+      case MemoCardAction.view:
+        await _openDetail(memo);
+        return;
       case MemoCardAction.copy:
         await _copyMemoContent(memo);
         return;
@@ -213,9 +216,6 @@ class MemosListMemoActionDelegate {
         return;
       case MemoCardAction.reminder:
         await _openReminder(memo);
-        return;
-      case MemoCardAction.addToCollection:
-        await _openAddToCollection(memo);
         return;
       case MemoCardAction.archive:
         await archiveMemo(memo);

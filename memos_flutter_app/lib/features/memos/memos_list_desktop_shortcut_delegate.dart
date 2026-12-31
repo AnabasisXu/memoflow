@@ -41,7 +41,6 @@ class MemosListDesktopShortcutCallbacks {
     required this.onMarkDesktopShortcutGuideSeen,
     required this.onOpenShortcutOverview,
     required this.onFocusSearch,
-    required this.onOpenQuickInput,
     required this.onOpenQuickRecord,
     required this.onSubmitInlineCompose,
     required this.onToggleBold,
@@ -63,7 +62,6 @@ class MemosListDesktopShortcutCallbacks {
   final VoidCallback onMarkDesktopShortcutGuideSeen;
   final VoidCallback onOpenShortcutOverview;
   final VoidCallback onFocusSearch;
-  final VoidCallback onOpenQuickInput;
   final VoidCallback onOpenQuickRecord;
   final VoidCallback onSubmitInlineCompose;
   final VoidCallback onToggleBold;
@@ -152,14 +150,6 @@ class MemosListDesktopShortcutDelegate {
       return const MemosListDesktopShortcutDispatch(
         stage: MemosListDesktopShortcutDispatchStage.matched,
         action: DesktopShortcutAction.search,
-      );
-    }
-
-    if (matches(DesktopShortcutAction.quickInput)) {
-      callbacks.onOpenQuickInput();
-      return const MemosListDesktopShortcutDispatch(
-        stage: MemosListDesktopShortcutDispatchStage.matched,
-        action: DesktopShortcutAction.quickInput,
       );
     }
 

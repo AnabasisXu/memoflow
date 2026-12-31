@@ -32,14 +32,11 @@ enum AppDrawerDestination {
   memos,
   syncQueue,
   explore,
-  dailyReview,
-  collections,
   draftBox,
   archived,
   tags,
   resources,
   recycleBin,
-  stats,
   settings,
   about,
 }
@@ -327,6 +324,14 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     AppDrawerModel buildDrawerModel() {
       final stats = statsAsync.valueOrNull;
       final destinations = <AppDrawerDestinationItem>[
+        if (drawerPrefs.showDrawerDraftBox)
+          AppDrawerDestinationItem(
+            id: AppDrawerDestination.draftBox.name,
+            label: context.t.strings.legacy.msg_draft_box_title,
+            icon: Icons.inventory_2_outlined,
+            selected: selected == AppDrawerDestination.draftBox,
+            onTap: () => onSelect(AppDrawerDestination.draftBox),
+          ),
         AppDrawerDestinationItem(
           id: AppDrawerDestination.memos.name,
           label: context.t.strings.legacy.msg_all_memos,
@@ -341,30 +346,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
             icon: Icons.public,
             selected: selected == AppDrawerDestination.explore,
             onTap: () => onSelect(AppDrawerDestination.explore),
-          ),
-        if (drawerPrefs.showDrawerDailyReview)
-          AppDrawerDestinationItem(
-            id: AppDrawerDestination.dailyReview.name,
-            label: context.t.strings.legacy.msg_random_review,
-            icon: Icons.explore,
-            selected: selected == AppDrawerDestination.dailyReview,
-            onTap: () => onSelect(AppDrawerDestination.dailyReview),
-          ),
-        if (drawerPrefs.showDrawerCollections)
-          AppDrawerDestinationItem(
-            id: AppDrawerDestination.collections.name,
-            label: context.t.strings.collections.drawerLabel,
-            icon: Icons.auto_stories_rounded,
-            selected: selected == AppDrawerDestination.collections,
-            onTap: () => onSelect(AppDrawerDestination.collections),
-          ),
-        if (drawerPrefs.showDrawerDraftBox)
-          AppDrawerDestinationItem(
-            id: AppDrawerDestination.draftBox.name,
-            label: context.t.strings.legacy.msg_draft_box_title,
-            icon: Icons.inventory_2_outlined,
-            selected: selected == AppDrawerDestination.draftBox,
-            onTap: () => onSelect(AppDrawerDestination.draftBox),
           ),
         AppDrawerDestinationItem(
           id: AppDrawerDestination.tags.name,
@@ -947,6 +928,15 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                   error: (_, _) => const SizedBox(height: 84),
                 ),
                 const SizedBox(height: 16),
+                if (drawerPrefs.showDrawerDraftBox)
+                  _NavButton(
+                    selected: selected == AppDrawerDestination.draftBox,
+                    label: context.t.strings.legacy.msg_draft_box_title,
+                    icon: Icons.inventory_2_outlined,
+                    onTap: () => onSelect(AppDrawerDestination.draftBox),
+                    textMain: textMain,
+                    hover: hover,
+                  ),
                 _NavButton(
                   selected: selected == AppDrawerDestination.memos,
                   label: context.t.strings.legacy.msg_all_memos,
@@ -961,33 +951,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                     label: context.t.strings.legacy.msg_explore,
                     icon: Icons.public,
                     onTap: () => onSelect(AppDrawerDestination.explore),
-                    textMain: textMain,
-                    hover: hover,
-                  ),
-                if (drawerPrefs.showDrawerDailyReview)
-                  _NavButton(
-                    selected: selected == AppDrawerDestination.dailyReview,
-                    label: context.t.strings.legacy.msg_random_review,
-                    icon: Icons.explore,
-                    onTap: () => onSelect(AppDrawerDestination.dailyReview),
-                    textMain: textMain,
-                    hover: hover,
-                  ),
-                if (drawerPrefs.showDrawerCollections)
-                  _NavButton(
-                    selected: selected == AppDrawerDestination.collections,
-                    label: context.t.strings.collections.drawerLabel,
-                    icon: Icons.auto_stories_rounded,
-                    onTap: () => onSelect(AppDrawerDestination.collections),
-                    textMain: textMain,
-                    hover: hover,
-                  ),
-                if (drawerPrefs.showDrawerDraftBox)
-                  _NavButton(
-                    selected: selected == AppDrawerDestination.draftBox,
-                    label: context.t.strings.legacy.msg_draft_box_title,
-                    icon: Icons.inventory_2_outlined,
-                    onTap: () => onSelect(AppDrawerDestination.draftBox),
                     textMain: textMain,
                     hover: hover,
                   ),

@@ -615,10 +615,6 @@ void main() {
         findsNothing,
       );
       expect(
-        find.byKey(memoCardActionItemKey(MemoCardAction.addToCollection)),
-        findsNothing,
-      );
-      expect(
         find.byKey(memoCardActionItemKey(MemoCardAction.archive)),
         findsNothing,
       );

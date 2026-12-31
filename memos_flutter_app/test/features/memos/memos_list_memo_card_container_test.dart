@@ -89,7 +89,7 @@ void main() {
     expect(find.byKey(memoCardActionSecondarySectionKey), findsOneWidget);
     expect(find.byKey(memoCardActionDangerSectionKey), findsOneWidget);
     expect(
-      find.text(t.strings.collections.reader.moreSettingsTitle),
+      find.text(t.strings.legacy.msg_more),
       findsOneWidget,
     );
     expect(
@@ -109,7 +109,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.byKey(memoCardActionItemKey(MemoCardAction.addToCollection)),
+      find.byKey(memoCardActionItemKey(MemoCardAction.view)),
       findsOneWidget,
     );
     expect(
@@ -167,7 +167,7 @@ void main() {
       findsNothing,
     );
     expect(
-      find.byKey(memoCardActionItemKey(MemoCardAction.addToCollection)),
+      find.byKey(memoCardActionItemKey(MemoCardAction.view)),
       findsNothing,
     );
     expect(

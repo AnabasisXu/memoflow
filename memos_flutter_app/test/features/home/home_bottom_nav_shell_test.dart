@@ -719,39 +719,6 @@ void main() {
     },
   );
 
-  testWidgets(
-    'drawer collections destination reuses configured bottom navigation tab',
-    (tester) async {
-      final container = _buildContainer(
-        workspacePrefs: WorkspacePreferences.defaults.copyWith(
-          homeNavigationPreferences: HomeNavigationPreferences.defaults
-              .copyWith(
-                mode: HomeNavigationMode.bottomBar,
-                leftPrimary: HomeRootDestination.memos,
-                leftSecondary: HomeRootDestination.collections,
-                rightPrimary: HomeRootDestination.none,
-                rightSecondary: HomeRootDestination.settings,
-              ),
-        ),
-        hasAccount: true,
-      );
-      addTearDown(container.dispose);
-
-      await tester.pumpWidget(_buildApp(container));
-      await tester.pumpAndSettle();
-
-      final state = tester.state(find.byType(HomeBottomNavShell)) as dynamic;
-      state.handleDrawerDestination(
-        tester.element(find.byType(HomeBottomNavShell)),
-        AppDrawerDestination.collections,
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('page-collections-embeddedBottomNav'), findsOneWidget);
-      expect(find.text('page-collections-standalone'), findsNothing);
-    },
-  );
-
   testWidgets('bottom navigation can display and switch to Draft Box', (
     tester,
   ) async {

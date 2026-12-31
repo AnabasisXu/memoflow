@@ -4,16 +4,13 @@ import '../../core/drawer_navigation.dart';
 import '../../platform/platform_target.dart';
 import '../../i18n/strings.g.dart';
 import '../about/about_screen.dart';
-import '../collections/collections_screen.dart';
 import '../explore/explore_screen.dart';
 import '../memos/draft_box_navigation_screen.dart';
 import '../memos/memos_list_screen.dart';
 import '../memos/recycle_bin_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../resources/resources_screen.dart';
-import '../review/daily_review_screen.dart';
 import '../settings/settings_screen.dart';
-import '../stats/stats_screen.dart';
 import '../sync/sync_queue_screen.dart';
 import '../tags/tags_screen.dart';
 import 'app_drawer.dart';
@@ -200,19 +197,12 @@ Widget buildDrawerDestinationScreen({
       presentation: presentation,
       embeddedNavigationHost: navigationHost,
     ),
-    AppDrawerDestination.dailyReview => DailyReviewScreen(
-      presentation: presentation,
-      embeddedNavigationHost: navigationHost,
-    ),
     AppDrawerDestination.archived => MemosListScreen(
       title: context.t.strings.legacy.msg_archive,
       state: 'ARCHIVED',
       showDrawer: true,
       enableCompose: false,
       presentation: presentation,
-      embeddedNavigationHost: navigationHost,
-    ),
-    AppDrawerDestination.collections => CollectionsScreen(
       embeddedNavigationHost: navigationHost,
     ),
     AppDrawerDestination.draftBox =>
@@ -243,22 +233,6 @@ Widget buildDrawerDestinationScreen({
       presentation: presentation,
       embeddedNavigationHost: navigationHost,
     ),
-    AppDrawerDestination.stats =>
-      shouldUseDesktopHomeUtilityDestination(
-            context: context,
-            presentation: presentation,
-            navigationHost: navigationHost,
-          )
-          ? buildDesktopHomeUtilityDestination(
-              context: context,
-              utility: DesktopHomeUtilityView.stats,
-              presentation: presentation,
-              navigationHost: navigationHost,
-            )
-          : StatsScreen(
-              presentation: presentation,
-              embeddedNavigationHost: navigationHost,
-            ),
     AppDrawerDestination.settings => SettingsScreen(
       presentation: presentation,
       embeddedNavigationHost: navigationHost,

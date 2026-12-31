@@ -37,7 +37,6 @@ import '../image_preview/image_preview_item.dart';
 import '../image_preview/image_preview_launcher.dart';
 import '../image_preview/image_preview_open_request.dart';
 import '../share/share_inline_image_content.dart';
-import '../collections/add_to_collection_sheet.dart';
 import '../reminders/memo_reminder_editor_screen.dart';
 import 'attachment_gallery_screen.dart';
 import 'memo_card_action.dart';
@@ -516,13 +515,6 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
     );
   }
 
-  Future<void> _openAddToCollection() async {
-    if (widget.readOnly || _isArchivedMemo()) return;
-    final memo = _memo;
-    if (memo == null) return;
-    await showAddMemoToCollectionSheet(context: context, ref: ref, memo: memo);
-  }
-
   Future<void> _toggleArchived() async {
     if (widget.readOnly) return;
     final memo = _memo;
@@ -563,6 +555,8 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
 
   Future<void> _handleDetailAction(MemoCardAction action) async {
     switch (action) {
+      case MemoCardAction.view:
+        return;
       case MemoCardAction.copy:
         await _copyMemoContent();
         return;
@@ -580,9 +574,6 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
         return;
       case MemoCardAction.reminder:
         await _openMemoReminder();
-        return;
-      case MemoCardAction.addToCollection:
-        await _openAddToCollection();
         return;
       case MemoCardAction.archive:
       case MemoCardAction.restore:
@@ -1135,15 +1126,6 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
                 icon: Icon(
                   memo.pinned ? Icons.push_pin : Icons.push_pin_outlined,
                 ),
-              ),
-            if (!isArchived)
-              IconButton(
-                tooltip: context.t.strings.collections.addToCollection,
-                onPressed: () {
-                  maybeHaptic();
-                  unawaited(_openAddToCollection());
-                },
-                icon: const Icon(Icons.library_add_rounded),
               ),
             IconButton(
               tooltip: isArchived

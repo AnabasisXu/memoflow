@@ -25,20 +25,6 @@ class CustomizeDrawerScreen extends ConsumerWidget {
                   .setShowDrawerExplore(v),
             ),
             SettingsToggleRow(
-              label: context.t.strings.legacy.msg_random_review,
-              value: prefs.showDrawerDailyReview,
-              onChanged: (v) => ref
-                  .read(currentWorkspacePreferencesProvider.notifier)
-                  .setShowDrawerDailyReview(v),
-            ),
-            SettingsToggleRow(
-              label: context.t.strings.collections.drawerLabel,
-              value: prefs.showDrawerCollections,
-              onChanged: (v) => ref
-                  .read(currentWorkspacePreferencesProvider.notifier)
-                  .setShowDrawerCollections(v),
-            ),
-            SettingsToggleRow(
               label: context.t.strings.legacy.msg_draft_box_title,
               value: prefs.showDrawerDraftBox,
               onChanged: (v) => ref

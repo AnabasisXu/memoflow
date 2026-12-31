@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../../core/app_localization.dart';
 import '../../../core/app_motion.dart';
 import '../../../core/memoflow_palette.dart';
 import '../../../data/models/local_memo.dart';
@@ -88,6 +90,12 @@ List<MemoCardActionDescriptor> buildMemoCardActionDescriptors({
   }
 
   return [
+    MemoCardActionDescriptor(
+      action: MemoCardAction.view,
+      label: context.tr(zh: '查看', en: 'View'),
+      icon: Icons.visibility_outlined,
+      section: MemoCardActionMenuSection.primary,
+    ),
     if (includeCopy)
       MemoCardActionDescriptor(
         action: MemoCardAction.copy,
@@ -113,12 +121,6 @@ List<MemoCardActionDescriptor> buildMemoCardActionDescriptors({
           ? context.t.strings.legacy.msg_unpin
           : context.t.strings.legacy.msg_pin,
       icon: Icons.push_pin,
-      section: MemoCardActionMenuSection.primary,
-    ),
-    MemoCardActionDescriptor(
-      action: MemoCardAction.addToCollection,
-      label: context.t.strings.collections.addToCollection,
-      icon: Icons.create_new_folder,
       section: MemoCardActionMenuSection.primary,
     ),
     MemoCardActionDescriptor(
@@ -331,7 +333,7 @@ Rect _resolveAnchorRect({
   );
 }
 
-class MemoCardActionPopover extends StatelessWidget {
+class MemoCardActionPopover extends StatefulWidget {
   const MemoCardActionPopover({
     super.key = memoCardActionPopoverKey,
     required this.actions,
@@ -342,8 +344,63 @@ class MemoCardActionPopover extends StatelessWidget {
   final ValueChanged<MemoCardAction> onSelected;
 
   @override
+  State<MemoCardActionPopover> createState() => _MemoCardActionPopoverState();
+}
+
+class _MemoCardActionPopoverState extends State<MemoCardActionPopover> {
+  MemoCardAction? _focusedAction;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusedAction = widget.actions.isEmpty
+        ? null
+        : widget.actions.first.action;
+  }
+
+  void _moveFocus(int delta) {
+    if (widget.actions.isEmpty) return;
+    final currentIndex = widget.actions.indexWhere(
+      (item) => item.action == _focusedAction,
+    );
+    final nextIndex = currentIndex < 0
+        ? (delta > 0 ? 0 : widget.actions.length - 1)
+        : (currentIndex + delta).clamp(0, widget.actions.length - 1);
+    setState(() => _focusedAction = widget.actions[nextIndex].action);
+  }
+
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowDown ||
+        key == LogicalKeyboardKey.arrowRight) {
+      _moveFocus(1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowUp ||
+        key == LogicalKeyboardKey.arrowLeft) {
+      _moveFocus(-1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
+      final focused = _focusedAction;
+      if (focused != null) {
+        widget.onSelected(focused);
+      }
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.escape) {
+      Navigator.of(context).maybePop();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final actions = widget.actions;
     final primary = actions
         .where((item) => item.section == MemoCardActionMenuSection.primary)
         .toList(growable: false);
@@ -364,63 +421,70 @@ class MemoCardActionPopover extends StatelessWidget {
         ? Colors.white.withValues(alpha: 0.08)
         : const Color(0xFFE9DAD6);
 
-    return Material(
-      color: Colors.transparent,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: surfaceColor,
-          borderRadius: BorderRadius.circular(_scaled(24)),
-          border: Border.all(color: borderColor),
-          boxShadow: [
-            BoxShadow(
-              blurRadius: _scaled(28),
-              offset: Offset(0, _scaled(14)),
-              color: Colors.black.withValues(alpha: isDark ? 0.38 : 0.14),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(_scaled(24)),
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                _scaled(20),
-                0,
-                _scaled(20),
-                _scaled(18),
+    return Focus(
+      autofocus: true,
+      onKeyEvent: _handleKeyEvent,
+      child: Material(
+        color: Colors.transparent,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: surfaceColor,
+            borderRadius: BorderRadius.circular(_scaled(24)),
+            border: Border.all(color: borderColor),
+            boxShadow: [
+              BoxShadow(
+                blurRadius: _scaled(28),
+                offset: Offset(0, _scaled(14)),
+                color: Colors.black.withValues(alpha: isDark ? 0.38 : 0.14),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (primary.isNotEmpty)
-                    _MemoCardActionPrimaryGrid(
-                      actions: primary,
-                      textColor: textColor,
-                      onSelected: onSelected,
-                    ),
-                  if (secondary.isNotEmpty) ...[
-                    Padding(
-                      padding: EdgeInsets.zero,
-                      child: Divider(height: 1, color: dividerColor),
-                    ),
-                    _MemoCardActionSecondaryList(
-                      actions: secondary,
-                      textColor: textColor,
-                      onSelected: onSelected,
-                    ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(_scaled(24)),
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  _scaled(20),
+                  0,
+                  _scaled(20),
+                  _scaled(18),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (primary.isNotEmpty)
+                      _MemoCardActionPrimaryGrid(
+                        actions: primary,
+                        focusedAction: _focusedAction,
+                        textColor: textColor,
+                        onSelected: widget.onSelected,
+                      ),
+                    if (secondary.isNotEmpty) ...[
+                      Padding(
+                        padding: EdgeInsets.zero,
+                        child: Divider(height: 1, color: dividerColor),
+                      ),
+                      _MemoCardActionSecondaryList(
+                        actions: secondary,
+                        focusedAction: _focusedAction,
+                        textColor: textColor,
+                        onSelected: widget.onSelected,
+                      ),
+                    ],
+                    if (danger.isNotEmpty) ...[
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: _scaled(16)),
+                        child: Divider(height: 1, color: dividerColor),
+                      ),
+                      _MemoCardActionDangerList(
+                        actions: danger,
+                        focusedAction: _focusedAction,
+                        onSelected: widget.onSelected,
+                      ),
+                    ],
                   ],
-                  if (danger.isNotEmpty) ...[
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: _scaled(16)),
-                      child: Divider(height: 1, color: dividerColor),
-                    ),
-                    _MemoCardActionDangerList(
-                      actions: danger,
-                      onSelected: onSelected,
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),
@@ -433,11 +497,13 @@ class MemoCardActionPopover extends StatelessWidget {
 class _MemoCardActionPrimaryGrid extends StatelessWidget {
   const _MemoCardActionPrimaryGrid({
     required this.actions,
+    required this.focusedAction,
     required this.textColor,
     required this.onSelected,
   });
 
   final List<MemoCardActionDescriptor> actions;
+  final MemoCardAction? focusedAction;
   final Color textColor;
   final ValueChanged<MemoCardAction> onSelected;
 
@@ -456,6 +522,7 @@ class _MemoCardActionPrimaryGrid extends StatelessWidget {
         for (final action in actions)
           _MemoCardPrimaryActionTile(
             descriptor: action,
+            focused: action.action == focusedAction,
             textColor: textColor,
             onSelected: onSelected,
           ),
@@ -467,11 +534,13 @@ class _MemoCardActionPrimaryGrid extends StatelessWidget {
 class _MemoCardPrimaryActionTile extends StatelessWidget {
   const _MemoCardPrimaryActionTile({
     required this.descriptor,
+    required this.focused,
     required this.textColor,
     required this.onSelected,
   });
 
   final MemoCardActionDescriptor descriptor;
+  final bool focused;
   final Color textColor;
   final ValueChanged<MemoCardAction> onSelected;
 
@@ -481,12 +550,22 @@ class _MemoCardPrimaryActionTile extends StatelessWidget {
     final accent = MemoFlowPalette.primary;
     return Semantics(
       button: true,
+      selected: focused,
       label: descriptor.label,
       child: InkWell(
         key: memoCardActionItemKey(descriptor.action),
         borderRadius: BorderRadius.circular(_scaled(18)),
         onTap: () => onSelected(descriptor.action),
-        child: Padding(
+        child: Container(
+          decoration: BoxDecoration(
+            color: focused
+                ? accent.withValues(alpha: isDark ? 0.18 : 0.10)
+                : null,
+            borderRadius: BorderRadius.circular(_scaled(18)),
+            border: focused
+                ? Border.all(color: accent, width: _scaled(2))
+                : null,
+          ),
           padding: EdgeInsets.symmetric(vertical: _scaled(4)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -528,11 +607,13 @@ class _MemoCardPrimaryActionTile extends StatelessWidget {
 class _MemoCardActionSecondaryList extends StatelessWidget {
   const _MemoCardActionSecondaryList({
     required this.actions,
+    required this.focusedAction,
     required this.textColor,
     required this.onSelected,
   });
 
   final List<MemoCardActionDescriptor> actions;
+  final MemoCardAction? focusedAction;
   final Color textColor;
   final ValueChanged<MemoCardAction> onSelected;
 
@@ -543,7 +624,7 @@ class _MemoCardActionSecondaryList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          context.t.strings.collections.reader.moreSettingsTitle,
+          context.t.strings.legacy.msg_more,
           style: TextStyle(
             fontSize: _scaled(13),
             fontWeight: FontWeight.w600,
@@ -554,6 +635,7 @@ class _MemoCardActionSecondaryList extends StatelessWidget {
         for (final action in actions)
           _MemoCardListActionTile(
             descriptor: action,
+            focused: action.action == focusedAction,
             textColor: textColor,
             onSelected: onSelected,
           ),
@@ -565,10 +647,12 @@ class _MemoCardActionSecondaryList extends StatelessWidget {
 class _MemoCardActionDangerList extends StatelessWidget {
   const _MemoCardActionDangerList({
     required this.actions,
+    required this.focusedAction,
     required this.onSelected,
   });
 
   final List<MemoCardActionDescriptor> actions;
+  final MemoCardAction? focusedAction;
   final ValueChanged<MemoCardAction> onSelected;
 
   @override
@@ -584,6 +668,7 @@ class _MemoCardActionDangerList extends StatelessWidget {
         for (final action in actions)
           _MemoCardListActionTile(
             descriptor: action,
+            focused: action.action == focusedAction,
             textColor: dangerColor,
             onSelected: onSelected,
           ),
@@ -595,24 +680,35 @@ class _MemoCardActionDangerList extends StatelessWidget {
 class _MemoCardListActionTile extends StatelessWidget {
   const _MemoCardListActionTile({
     required this.descriptor,
+    required this.focused,
     required this.textColor,
     required this.onSelected,
   });
 
   final MemoCardActionDescriptor descriptor;
+  final bool focused;
   final Color textColor;
   final ValueChanged<MemoCardAction> onSelected;
 
   @override
   Widget build(BuildContext context) {
+    final accent = MemoFlowPalette.primary;
     return Semantics(
       button: true,
+      selected: focused,
       label: descriptor.label,
       child: InkWell(
         key: memoCardActionItemKey(descriptor.action),
         borderRadius: BorderRadius.circular(_scaled(12)),
         onTap: () => onSelected(descriptor.action),
-        child: Padding(
+        child: Container(
+          decoration: BoxDecoration(
+            color: focused ? accent.withValues(alpha: 0.10) : null,
+            borderRadius: BorderRadius.circular(_scaled(12)),
+            border: focused
+                ? Border.all(color: accent, width: _scaled(2))
+                : null,
+          ),
           padding: EdgeInsets.symmetric(vertical: _scaled(10)),
           child: Row(
             children: [

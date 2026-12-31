@@ -12,7 +12,7 @@ void main() {
     ) async {
       final bootstrapAdapter = FakeBootstrapAdapter(
         preferences: AppPreferences.defaults.copyWith(
-          launchAction: LaunchAction.dailyReview,
+          launchAction: LaunchAction.explore,
         ),
         preferencesLoaded: false,
         localLibrary: buildTestLocalLibrary(),
@@ -29,7 +29,7 @@ void main() {
         'hasWorkspace': true,
         'navigatorReady': true,
         'contextReady': true,
-        'launchAction': LaunchAction.dailyReview.name,
+        'launchAction': LaunchAction.explore.name,
       });
     });
 

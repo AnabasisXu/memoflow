@@ -287,6 +287,17 @@ class MemoListCardState extends State<MemoListCard> {
     return _scrollOffsetToReveal(cardRenderObject, 0.0);
   }
 
+  void revealInViewport() {
+    final cardContext = _cardKey.currentContext;
+    if (cardContext == null) return;
+    Scrollable.ensureVisible(
+      cardContext,
+      alignment: 0.5,
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOut,
+    );
+  }
+
   @visibleForTesting
   void debugExpandForTest() {
     if (_expanded) return;

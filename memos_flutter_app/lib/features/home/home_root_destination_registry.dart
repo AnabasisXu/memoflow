@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/home_navigation_preferences.dart';
 import '../../i18n/strings.g.dart';
-import '../collections/collections_screen.dart';
 import '../explore/explore_screen.dart';
 import '../home/app_drawer.dart';
 import 'app_drawer_destination_builder.dart';
 import '../memos/draft_box_navigation_screen.dart';
 import '../memos/memos_list_screen.dart';
 import '../resources/resources_screen.dart';
-import '../review/daily_review_screen.dart';
 import '../settings/settings_screen.dart';
 import 'desktop_home_inline_compose_resize_capability.dart';
 import 'home_navigation_host.dart';
@@ -45,22 +43,10 @@ const List<HomeRootDestinationDefinition> kHomeRootDestinationDefinitions = [
     labelBuilder: _allMemosLabel,
   ),
   HomeRootDestinationDefinition(
-    destination: HomeRootDestination.collections,
-    drawerDestination: AppDrawerDestination.collections,
-    icon: Icons.auto_stories_rounded,
-    labelBuilder: _collectionsLabel,
-  ),
-  HomeRootDestinationDefinition(
     destination: HomeRootDestination.explore,
     drawerDestination: AppDrawerDestination.explore,
     icon: Icons.public,
     labelBuilder: _exploreLabel,
-  ),
-  HomeRootDestinationDefinition(
-    destination: HomeRootDestination.dailyReview,
-    drawerDestination: AppDrawerDestination.dailyReview,
-    icon: Icons.explore,
-    labelBuilder: _dailyReviewLabel,
   ),
   HomeRootDestinationDefinition(
     destination: HomeRootDestination.settings,
@@ -157,15 +143,8 @@ Widget buildHomeRootScreen({
         hidePrimaryComposeFab:
             presentation == HomeScreenPresentation.embeddedBottomNav,
       );
-    case HomeRootDestination.collections:
-      return CollectionsScreen(embeddedNavigationHost: navigationHost);
     case HomeRootDestination.explore:
       return ExploreScreen(
-        presentation: presentation,
-        embeddedNavigationHost: navigationHost,
-      );
-    case HomeRootDestination.dailyReview:
-      return DailyReviewScreen(
         presentation: presentation,
         embeddedNavigationHost: navigationHost,
       );
@@ -213,14 +192,8 @@ Widget buildHomeRootScreen({
 String _allMemosLabel(BuildContext context) =>
     context.t.strings.legacy.msg_memos;
 
-String _collectionsLabel(BuildContext context) =>
-    context.t.strings.collections.drawerLabel;
-
 String _exploreLabel(BuildContext context) =>
     context.t.strings.legacy.msg_explore;
-
-String _dailyReviewLabel(BuildContext context) =>
-    context.t.strings.legacy.msg_random_review;
 
 String _settingsLabel(BuildContext context) =>
     context.t.strings.legacy.msg_settings;

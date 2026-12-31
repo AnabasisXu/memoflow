@@ -1022,14 +1022,14 @@ LocalMemo _buildMemo(String uid) {
 List<HomeQuickActionChipData> _buildQuickActions() {
   return [
     HomeQuickActionChipData(
-      action: HomeQuickAction.monthlyStats,
+      action: HomeQuickAction.explore,
       icon: Icons.insights,
       label: 'Monthly stats',
       iconColor: Colors.blue,
       onPressed: () {},
     ),
     HomeQuickActionChipData(
-      action: HomeQuickAction.dailyReview,
+      action: HomeQuickAction.resources,
       icon: Icons.explore,
       label: 'Random Review',
       iconColor: Colors.orange,

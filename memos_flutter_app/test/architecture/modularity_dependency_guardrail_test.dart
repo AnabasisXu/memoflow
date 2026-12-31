@@ -71,9 +71,6 @@ void main() {
       'lib/application/startup/startup_coordinator.dart -> lib/features/share/share_quick_clip_service.dart',
       'lib/application/startup/startup_coordinator.dart -> lib/features/share/share_quick_clip_sheet.dart',
       'lib/application/startup/startup_coordinator.dart -> lib/features/share/share_task_window_codec.dart',
-      'lib/application/widgets/home_widget_snapshot_builder.dart -> lib/features/review/random_walk_display.dart',
-      'lib/application/widgets/home_widget_snapshot_builder.dart -> lib/features/review/random_walk_models.dart',
-      'lib/application/widgets/home_widget_snapshot_builder.dart -> lib/features/review/random_walk_providers.dart',
     };
 
     final config = await File('../openspec/config.yaml').readAsString();
@@ -537,44 +534,6 @@ void main() {
   );
 
   test(
-    'collection RSS widgets do not own RSS parsing or fetching primitives',
-    () async {
-      final files = Directory('lib/features/collections')
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((file) => file.path.endsWith('.dart'))
-          .toList(growable: false);
-
-      const forbiddenPatterns = <String>{
-        'RssFeedParser(',
-        'RssFeedDiscovery(',
-        'RssFullContentExtractor(',
-        'RssHtmlSanitizer(',
-        'package:http/',
-        'HttpClient(',
-      };
-      final violations = <String>[];
-      for (final file in files) {
-        final contents = await file.readAsString();
-        for (final pattern in forbiddenPatterns) {
-          if (contents.contains(pattern)) {
-            violations.add('${file.path}: $pattern');
-          }
-        }
-      }
-
-      expect(
-        violations,
-        isEmpty,
-        reason: violations.isEmpty
-            ? null
-            : 'Collection RSS UI must use RSS service/repository seams, not '
-                  'parser/fetch primitives:\n${violations.join('\n')}',
-      );
-    },
-  );
-
-  test(
     'RSS collection-open refresh does not move scheduling into app roots or platform background dependencies',
     () async {
       final rootFiles = <File>[File('lib/app.dart'), File('lib/main.dart')];
@@ -694,61 +653,6 @@ void main() {
                 '${violations.join('\n')}',
     );
   });
-
-  test(
-    'public collection RSS flow does not introduce commercial hooks',
-    () async {
-      final files = <File>[
-        File('lib/features/collections/collection_article_flow_screen.dart'),
-        File('lib/features/collections/collection_detail_screen.dart'),
-        File('lib/features/collections/collection_reader_screen.dart'),
-        File('lib/features/collections/collection_reader_shell.dart'),
-        File('lib/features/collections/collection_reader_vertical_view.dart'),
-        File('lib/state/collections/collection_article_flow.dart'),
-        File(
-          'lib/state/collections/collection_article_flow_progress_provider.dart',
-        ),
-        File('lib/state/collections/collection_rss_providers.dart'),
-        File('lib/application/rss/rss_feed_fetch_service.dart'),
-        File('lib/application/rss/rss_full_content_service.dart'),
-        File('lib/data/repositories/rss_repository.dart'),
-        File('lib/data/models/memo_collection.dart'),
-        File('lib/data/models/rss_article.dart'),
-      ];
-
-      const forbiddenPatterns = <String>{
-        'private_hooks',
-        'active_private_extension_bundle',
-        'AccessDecision',
-        'paywall',
-        'entitlement',
-        'Store'
-            'Kit',
-        'billing',
-        'receipt',
-        'premium',
-      };
-
-      final violations = <String>[];
-      for (final file in files) {
-        final contents = await file.readAsString();
-        for (final pattern in forbiddenPatterns) {
-          if (contents.contains(pattern)) {
-            violations.add('${file.path}: $pattern');
-          }
-        }
-      }
-
-      expect(
-        violations,
-        isEmpty,
-        reason: violations.isEmpty
-            ? null
-            : 'Public collection/RSS flow must not add private or commercial '
-                  'hooks:\n${violations.join('\n')}',
-      );
-    },
-  );
 
   test(
     'AppDatabaseWriteDao does not re-own collection reader-progress SQL',

@@ -224,7 +224,7 @@ void main() {
       const navigationPreferences = HomeNavigationPreferences(
         mode: HomeNavigationMode.bottomBar,
         leftPrimary: HomeRootDestination.memos,
-        leftSecondary: HomeRootDestination.dailyReview,
+        leftSecondary: HomeRootDestination.explore,
         rightPrimary: HomeRootDestination.settings,
         rightSecondary: HomeRootDestination.archived,
       );
@@ -237,7 +237,7 @@ void main() {
       expect(decoded.homeNavigationPreferences.mode, HomeNavigationMode.bottomBar);
       expect(
         decoded.homeNavigationPreferences.leftSecondary,
-        HomeRootDestination.dailyReview,
+        HomeRootDestination.explore,
       );
       expect(
         decoded.homeNavigationPreferences.rightSecondary,

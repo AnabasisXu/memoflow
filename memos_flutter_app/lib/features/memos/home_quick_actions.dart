@@ -6,25 +6,19 @@ import '../../i18n/strings.g.dart';
 
 const List<HomeQuickAction> kHomeQuickActionCandidateOrder = [
   HomeQuickAction.none,
-  HomeQuickAction.collections,
   HomeQuickAction.explore,
-  HomeQuickAction.dailyReview,
-  HomeQuickAction.monthlyStats,
   HomeQuickAction.notifications,
   HomeQuickAction.resources,
   HomeQuickAction.archived,
 ];
 
 const List<HomeQuickAction> kHomeQuickActionSlotDefaults = [
-  HomeQuickAction.monthlyStats,
-  HomeQuickAction.dailyReview,
-  HomeQuickAction.collections,
+  HomeQuickAction.none,
+  HomeQuickAction.none,
+  HomeQuickAction.none,
 ];
 
 const List<HomeQuickAction> kHomeQuickActionFillOrder = [
-  HomeQuickAction.monthlyStats,
-  HomeQuickAction.collections,
-  HomeQuickAction.dailyReview,
   HomeQuickAction.explore,
   HomeQuickAction.notifications,
   HomeQuickAction.resources,
@@ -54,11 +48,7 @@ bool isHomeQuickActionAvailable(
   return switch (action) {
     HomeQuickAction.none => true,
     HomeQuickAction.explore || HomeQuickAction.notifications => hasAccount,
-    HomeQuickAction.monthlyStats ||
-    HomeQuickAction.collections ||
-    HomeQuickAction.dailyReview ||
-    HomeQuickAction.resources ||
-    HomeQuickAction.archived => true,
+    HomeQuickAction.resources || HomeQuickAction.archived => true,
   };
 }
 
@@ -126,9 +116,6 @@ bool isHomeQuickActionUsedByOtherSlot({
 String homeQuickActionLabel(BuildContext context, HomeQuickAction action) {
   return switch (action) {
     HomeQuickAction.none => context.t.strings.legacy.msg_none,
-    HomeQuickAction.monthlyStats => context.t.strings.legacy.msg_monthly_stats,
-    HomeQuickAction.collections => context.t.strings.collections.drawerLabel,
-    HomeQuickAction.dailyReview => context.t.strings.legacy.msg_random_review,
     HomeQuickAction.explore => context.t.strings.legacy.msg_explore,
     HomeQuickAction.notifications => context.t.strings.legacy.msg_notifications,
     HomeQuickAction.resources => context.t.strings.legacy.msg_attachments,
@@ -139,9 +126,6 @@ String homeQuickActionLabel(BuildContext context, HomeQuickAction action) {
 IconData homeQuickActionIcon(HomeQuickAction action) {
   return switch (action) {
     HomeQuickAction.none => Icons.visibility_off_outlined,
-    HomeQuickAction.monthlyStats => Icons.insights,
-    HomeQuickAction.collections => Icons.auto_stories_rounded,
-    HomeQuickAction.dailyReview => Icons.explore,
     HomeQuickAction.explore => Icons.public,
     HomeQuickAction.notifications => Icons.notifications_none,
     HomeQuickAction.resources => Icons.attach_file,
@@ -153,14 +137,6 @@ Color homeQuickActionIconColor(HomeQuickAction action, {required bool isDark}) {
   return switch (action) {
     HomeQuickAction.none =>
       isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280),
-    HomeQuickAction.monthlyStats =>
-      isDark ? const Color(0xFFFF8A7A) : const Color(0xFFCC5C4C),
-    HomeQuickAction.collections =>
-      isDark ? const Color(0xFF8EC5FF) : const Color(0xFF2563EB),
-    HomeQuickAction.dailyReview =>
-      isDark
-          ? MemoFlowPalette.reviewChipOrangeDark
-          : MemoFlowPalette.reviewChipOrangeLight,
     HomeQuickAction.explore =>
       isDark ? const Color(0xFF63D5CF) : const Color(0xFF2F9E9A),
     HomeQuickAction.notifications =>

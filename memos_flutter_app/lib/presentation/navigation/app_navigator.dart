@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../features/explore/explore_screen.dart';
 import '../../features/home/home_entry_screen.dart';
-import '../../features/review/daily_review_screen.dart';
 
 class AppNavigator {
   const AppNavigator(this._navigatorKey);
@@ -17,14 +16,6 @@ class AppNavigator {
     navigator.pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => const HomeEntryScreen()),
       (route) => false,
-    );
-  }
-
-  void openDailyReview() {
-    final navigator = _navigator;
-    if (navigator == null) return;
-    navigator.push(
-      MaterialPageRoute<void>(builder: (_) => const DailyReviewScreen()),
     );
   }
 

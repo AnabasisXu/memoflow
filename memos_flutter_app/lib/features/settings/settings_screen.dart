@@ -28,7 +28,6 @@ import '../home/desktop/desktop_destination_shell.dart';
 import '../home/home_entry_screen.dart';
 import '../home/home_navigation_host.dart';
 import '../memos/memos_list_screen.dart';
-import '../stats/stats_screen.dart';
 import 'about_us_screen.dart';
 import 'account_security_screen.dart';
 import 'api_plugins_screen.dart';
@@ -311,17 +310,6 @@ class SettingsScreen extends ConsumerWidget
                   SizedBox(height: homeHierarchy.sectionSpacing),
                   Row(
                     children: [
-                      Expanded(
-                        child: SettingsHomeShortcutTile(
-                          icon: Icons.calendar_month_outlined,
-                          label: context.t.strings.legacy.msg_stats,
-                          onTap: () {
-                            haptic();
-                            pushSettingsPage((_) => const StatsScreen());
-                          },
-                        ),
-                      ),
-                      SizedBox(width: homeHierarchy.shortcutSpacing),
                       Expanded(
                         child: SettingsHomeShortcutTile(
                           icon: Icons.widgets_outlined,

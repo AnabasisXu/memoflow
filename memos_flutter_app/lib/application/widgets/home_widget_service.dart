@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
-enum HomeWidgetType { dailyReview, quickInput, calendar }
+enum HomeWidgetType { quickInput, calendar }
 
 class HomeWidgetLaunchPayload {
   const HomeWidgetLaunchPayload({
@@ -47,24 +47,6 @@ class HomeWidgetLaunchPayload {
       dayEpochSec: dayEpochSec,
     );
   }
-}
-
-class DailyReviewWidgetItem {
-  const DailyReviewWidgetItem({
-    required this.excerpt,
-    required this.dateLabel,
-    this.memoUid,
-  });
-
-  final String excerpt;
-  final String dateLabel;
-  final String? memoUid;
-
-  Map<String, Object?> toJson() => <String, Object?>{
-    'excerpt': excerpt,
-    'dateLabel': dateLabel,
-    if (memoUid != null && memoUid!.trim().isNotEmpty) 'memoUid': memoUid,
-  };
 }
 
 class CalendarWidgetDay {
@@ -183,46 +165,6 @@ class HomeWidgetService {
       return null;
     } on PlatformException {
       return null;
-    }
-  }
-
-  static Future<bool> updateDailyReviewWidget({
-    required List<DailyReviewWidgetItem> items,
-    required String title,
-    required String fallbackBody,
-    Uint8List? avatarBytes,
-    bool clearAvatar = false,
-    String? localeTag,
-  }) async {
-    try {
-      final result = await _channel
-          .invokeMethod<bool>('updateDailyReviewWidget', {
-            'title': title,
-            'fallbackBody': fallbackBody,
-            'items': items.map((item) => item.toJson()).toList(growable: false),
-            if (avatarBytes != null) 'avatarBytes': avatarBytes,
-            if (clearAvatar) 'clearAvatar': true,
-            if (localeTag != null && localeTag.trim().isNotEmpty)
-              'localeTag': localeTag.trim(),
-          });
-      return result ?? false;
-    } on MissingPluginException {
-      return false;
-    } on PlatformException {
-      return false;
-    }
-  }
-
-  static Future<bool> advanceDailyReviewWidget() async {
-    try {
-      final result = await _channel.invokeMethod<bool>(
-        'advanceDailyReviewWidget',
-      );
-      return result ?? false;
-    } on MissingPluginException {
-      return false;
-    } on PlatformException {
-      return false;
     }
   }
 

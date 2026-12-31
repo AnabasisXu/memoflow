@@ -2,56 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:memos_flutter_app/application/widgets/home_widget_snapshot_builder.dart';
 import 'package:memos_flutter_app/data/models/app_preferences.dart';
-import 'package:memos_flutter_app/data/models/local_memo.dart';
 
 void main() {
-  test('sanitizeMemoPreview strips markdown noise and truncates content', () {
-    final memo = LocalMemo(
-      uid: 'memo-1',
-      content: '''# Title
-
-See [link](https://example.com) and ```code``` text''',
-      contentFingerprint: 'fp',
-      visibility: 'PRIVATE',
-      pinned: false,
-      state: 'NORMAL',
-      createTime: DateTime(2025, 3, 12, 12),
-      updateTime: DateTime(2025, 3, 12, 12),
-      tags: const <String>[],
-      attachments: const [],
-      relationCount: 0,
-      location: null,
-      syncState: SyncState.synced,
-      lastError: null,
-    );
-
-    final preview = sanitizeMemoPreview(memo, maxLength: 24);
-
-    expect(preview, 'Title See link and text');
-  });
-
-  test('buildDailyReviewWidgetItems returns random-walk memo items', () {
-    final rows = <Map<String, dynamic>>[
-      _memoRow(uid: 'memo-a', content: 'First memo'),
-      _memoRow(uid: 'memo-b', content: 'Second memo'),
-      _memoRow(uid: 'memo-c', content: 'Third memo'),
-    ];
-
-    final items = buildDailyReviewWidgetItems(
-      rows,
-      language: AppLanguage.en,
-      now: DateTime(2025, 3, 12, 9),
-      limit: 2,
-    );
-
-    expect(items, hasLength(2));
-    expect(
-      items.map((item) => item.memoUid),
-      everyElement(anyOf('memo-a', 'memo-b', 'memo-c')),
-    );
-    expect(items.map((item) => item.excerpt), everyElement(isNotEmpty));
-  });
-
   test(
     'buildCalendarWidgetSnapshot builds leap-year month grid and intensities',
     () {

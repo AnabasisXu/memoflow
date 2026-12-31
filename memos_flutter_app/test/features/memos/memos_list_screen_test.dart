@@ -62,7 +62,6 @@ import 'package:memos_flutter_app/features/memos/widgets/floating_collapse_butto
 import 'package:memos_flutter_app/features/memos/widgets/memos_list_floating_actions.dart';
 import 'package:memos_flutter_app/features/memos/widgets/memos_list_memo_card.dart';
 import 'package:memos_flutter_app/features/share/share_inline_image_content.dart';
-import 'package:memos_flutter_app/features/stats/stats_screen.dart';
 import 'package:memos_flutter_app/features/voice/voice_record_screen.dart';
 import 'package:memos_flutter_app/i18n/strings.g.dart';
 import 'package:memos_flutter_app/state/memos/memos_list_providers.dart';
@@ -400,65 +399,6 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     },
   );
-
-  testWidgets('desktop stats renders inside home primary content area', (
-    tester,
-  ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1600, 1800);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final memosController = StreamController<List<LocalMemo>>.broadcast();
-    addTearDown(memosController.close);
-
-    await tester.pumpWidget(
-      _buildHarness(
-        memosStream: memosController.stream,
-        screenSize: const Size(1600, 1800),
-        showDrawer: true,
-        enableCompose: true,
-        enableDesktopResizableHomeInlineCompose: true,
-        initialDesktopUtilityView: DesktopHomeUtilityView.stats,
-        overrides: [
-          localStatsProvider.overrideWith(
-            (ref) => const Stream<LocalStats>.empty(),
-          ),
-        ],
-      ),
-    );
-    memosController.add(<LocalMemo>[
-      _buildMemo(uid: 'memo-1', content: 'Memo hidden behind stats utility'),
-    ]);
-    await _pumpScreenFrames(tester);
-
-    expect(find.byType(MemosListScreen), findsOneWidget);
-    expect(find.byType(DesktopShellHost), findsOneWidget);
-    expect(find.byType(AppDrawer), findsOneWidget);
-    expect(find.byType(StatsScreen), findsOneWidget);
-    expect(find.text('Memo stats'), findsOneWidget);
-    expect(
-      find.textContaining(
-        'Memo hidden behind stats utility',
-        findRichText: true,
-      ),
-      findsNothing,
-    );
-
-    await tester.tap(find.byTooltip('Back'));
-    await _pumpScreenFrames(tester);
-
-    expect(find.byType(StatsScreen), findsNothing);
-    expect(
-      find.textContaining(
-        'Memo hidden behind stats utility',
-        findRichText: true,
-      ),
-      findsOneWidget,
-    );
-    debugDefaultTargetPlatformOverride = null;
-  });
 
   testWidgets('windows wide layout opens desktop preview pane on memo tap', (
     tester,

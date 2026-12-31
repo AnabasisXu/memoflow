@@ -111,7 +111,7 @@ void main() {
       find.byWidgetPredicate(
         (widget) =>
             widget is RadioListTile<HomeRootDestination> &&
-            widget.value == HomeRootDestination.collections,
+            widget.value == HomeRootDestination.draftBox,
       ),
       findsOneWidget,
     );
@@ -171,7 +171,7 @@ void main() {
       find.byWidgetPredicate(
         (widget) =>
             widget is RadioListTile<HomeRootDestination> &&
-            widget.value == HomeRootDestination.collections,
+            widget.value == HomeRootDestination.draftBox,
       ),
       findsOneWidget,
     );

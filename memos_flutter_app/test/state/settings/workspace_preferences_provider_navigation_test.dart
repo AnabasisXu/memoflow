@@ -67,9 +67,9 @@ void main() {
         .read(currentWorkspacePreferencesProvider)
         .homeNavigationPreferences;
     expect(navigationPrefs.leftPrimary, HomeRootDestination.memos);
-    expect(navigationPrefs.leftSecondary, HomeRootDestination.collections);
+    expect(navigationPrefs.leftSecondary, HomeRootDestination.explore);
     expect(navigationPrefs.rightPrimary, HomeRootDestination.settings);
-    expect(navigationPrefs.rightSecondary, HomeRootDestination.dailyReview);
+    expect(navigationPrefs.rightSecondary, HomeRootDestination.draftBox);
   });
 
   test('setHomeNavigationSlots filters unavailable destinations', () async {

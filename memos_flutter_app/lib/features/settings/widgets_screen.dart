@@ -24,20 +24,6 @@ class WidgetsScreen extends StatelessWidget {
       showBackButton: showBackButton,
       children: [
         SettingsSection(
-          header: Text(context.t.strings.legacy.msg_random_review),
-          children: [
-            _WidgetPreviewRow(
-              preview: _WidgetPreview(
-                height: 140,
-                isDark: tokens.isDark,
-                child: const _RandomMemoPreview(),
-              ),
-              onAdd: () => _handleAdd(context, HomeWidgetType.dailyReview),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        SettingsSection(
           header: Text(context.t.strings.legacy.msg_quick_input),
           children: [
             _WidgetPreviewRow(

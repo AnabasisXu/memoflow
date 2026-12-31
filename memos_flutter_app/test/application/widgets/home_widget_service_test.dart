@@ -34,15 +34,12 @@ void main() {
     expect(payload.dayEpochSec, isNull);
   });
 
-  test('consumePendingLaunch parses structured memo payload', () async {
+  test('consumePendingLaunch ignores removed daily review payload', () async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           switch (call.method) {
             case 'getPendingWidgetLaunch':
-              return <String, Object?>{
-                'widgetType': 'dailyReview',
-                'memoUid': 'memo-123',
-              };
+              return <String, Object?>{'widgetType': 'dailyReview'};
             default:
               return null;
           }
@@ -50,10 +47,7 @@ void main() {
 
     final payload = await HomeWidgetService.consumePendingLaunch();
 
-    expect(payload, isNotNull);
-    expect(payload!.widgetType, HomeWidgetType.dailyReview);
-    expect(payload.memoUid, 'memo-123');
-    expect(payload.dayEpochSec, isNull);
+    expect(payload, isNull);
   });
 
   test('launch payload supports calendar alias fields', () {
@@ -65,30 +59,6 @@ void main() {
     expect(payload, isNotNull);
     expect(payload!.widgetType, HomeWidgetType.calendar);
     expect(payload.dayEpochSec, 1711843200);
-  });
-
-  test('updateDailyReviewWidget forwards clearAvatar flag', () async {
-    MethodCall? capturedCall;
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async {
-          capturedCall = call;
-          return true;
-        });
-
-    final result = await HomeWidgetService.updateDailyReviewWidget(
-      items: const <DailyReviewWidgetItem>[],
-      title: 'Random Review',
-      fallbackBody: 'Tap to open daily review',
-      clearAvatar: true,
-    );
-
-    expect(result, isTrue);
-    expect(capturedCall?.method, 'updateDailyReviewWidget');
-    expect(capturedCall?.arguments, isA<Map<dynamic, dynamic>>());
-    expect(
-      (capturedCall!.arguments as Map<dynamic, dynamic>)['clearAvatar'],
-      isTrue,
-    );
   });
 
   test('clearHomeWidgets invokes native clear method', () async {

@@ -345,7 +345,6 @@ MemosListDesktopShortcutDelegate _buildDelegate({
       onMarkDesktopShortcutGuideSeen: () => recorder.markGuideSeenCount++,
       onOpenShortcutOverview: () => recorder.openShortcutOverviewCount++,
       onFocusSearch: () => recorder.focusSearchCount++,
-      onOpenQuickInput: () => recorder.openQuickInputCount++,
       onOpenQuickRecord: () => recorder.openQuickRecordCount++,
       onSubmitInlineCompose: () => recorder.submitInlineComposeCount++,
       onToggleBold: () => recorder.toggleBoldCount++,
@@ -398,7 +397,6 @@ class _CallbackRecorder {
   int markGuideSeenCount = 0;
   int openShortcutOverviewCount = 0;
   int focusSearchCount = 0;
-  int openQuickInputCount = 0;
   int openQuickRecordCount = 0;
   int submitInlineComposeCount = 0;
   int toggleBoldCount = 0;
@@ -423,7 +421,6 @@ class _CallbackRecorder {
       markGuideSeenCount +
       openShortcutOverviewCount +
       focusSearchCount +
-      openQuickInputCount +
       openQuickRecordCount +
       submitInlineComposeCount +
       toggleBoldCount +

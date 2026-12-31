@@ -11,7 +11,6 @@ object WidgetIntents {
     const val EXTRA_MEMO_UID = "memoflow_widget_memo_uid"
     const val EXTRA_DAY_EPOCH_SEC = "memoflow_widget_day_epoch_sec"
 
-    const val ACTION_DAILY_REVIEW = "dailyReview"
     const val ACTION_QUICK_INPUT = "quickInput"
     const val ACTION_CALENDAR = "calendar"
     const val ACTION_STATS = "stats"
@@ -22,7 +21,6 @@ object WidgetIntents {
     fun normalizeAction(raw: String?): String? {
         val normalized = raw?.trim().orEmpty()
         return when (normalized) {
-            ACTION_DAILY_REVIEW -> ACTION_DAILY_REVIEW
             ACTION_QUICK_INPUT -> ACTION_QUICK_INPUT
             ACTION_CALENDAR, ACTION_STATS -> ACTION_CALENDAR
             else -> null

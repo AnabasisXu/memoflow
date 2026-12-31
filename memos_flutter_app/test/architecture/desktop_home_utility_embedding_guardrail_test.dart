@@ -22,17 +22,12 @@ void main() {
     final notifications = await File(
       'lib/features/notifications/notifications_screen.dart',
     ).readAsString();
-    final stats = await File(
-      'lib/features/stats/stats_screen.dart',
-    ).readAsString();
     final secondaryDrawerPages = <String>[
       'lib/features/about/about_screen.dart',
-      'lib/features/collections/collections_screen.dart',
       'lib/features/explore/explore_screen.dart',
       'lib/features/memos/draft_box_navigation_screen.dart',
       'lib/features/memos/recycle_bin_screen.dart',
       'lib/features/resources/resources_screen.dart',
-      'lib/features/review/daily_review_screen.dart',
       'lib/features/settings/settings_screen.dart',
       'lib/features/tags/tags_screen.dart',
     ];
@@ -62,7 +57,6 @@ void main() {
       destinationBuilder.contains('DesktopHomeUtilityView.draftBox'),
       isTrue,
     );
-    expect(destinationBuilder.contains('DesktopHomeUtilityView.stats'), isTrue);
     expect(
       memosList.contains(
         'DesktopHomeUtilityView.draftBox => AppDrawerDestination.draftBox',
@@ -76,11 +70,6 @@ void main() {
       isTrue,
       reason:
           'Draft Box should render through the Home primary content override.',
-    );
-    expect(
-      memosList.contains('DesktopHomeUtilityView.stats => StatsScreen'),
-      isTrue,
-      reason: 'Stats should render through the Home primary content override.',
     );
     expect(
       memosList.contains('resolveHomeQuickActionNavigationTarget'),
@@ -117,30 +106,12 @@ void main() {
         reason: '$path should not open standalone notifications directly.',
       );
     }
-    expect(stats.contains('openDesktopHomeUtilityDestination'), isTrue);
-    expect(stats.contains('DesktopHomeUtilityView.syncQueue'), isTrue);
-
-    final quickActionNavigation = await File(
-      'lib/features/home/home_quick_action_navigation.dart',
-    ).readAsString();
     final drawer = await File(
       'lib/features/home/app_drawer.dart',
     ).readAsString();
     final destinationShell = await File(
       'lib/features/home/desktop/desktop_destination_shell.dart',
     ).readAsString();
-    expect(
-      quickActionNavigation.contains('HomeQuickAction.monthlyStats'),
-      isTrue,
-    );
-    expect(
-      quickActionNavigation.contains('DesktopHomeUtilityView.stats'),
-      isTrue,
-    );
-    expect(
-      quickActionNavigation.contains('AppDrawerDestination.dailyReview'),
-      isTrue,
-    );
     expect(drawer.contains('ValueChanged<DateTime>? onSelectDay'), isTrue);
     expect(drawer.contains("navigator.pushNamed('/memos/day'"), isTrue);
     expect(drawer.contains('final handler = onSelectDay'), isTrue);

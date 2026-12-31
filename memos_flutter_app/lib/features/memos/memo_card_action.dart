@@ -1,11 +1,11 @@
 enum MemoCardAction {
+  view,
   copy,
   togglePinned,
   edit,
   adjustTime,
   history,
   reminder,
-  addToCollection,
   archive,
   restore,
   delete,

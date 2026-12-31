@@ -17,14 +17,14 @@ String _desktopShortcutActionLabel(
       return context.t.strings.legacy.msg_search;
     case DesktopShortcutAction.quickRecord:
       return context.t.strings.legacy.msg_quick_record;
-    case DesktopShortcutAction.quickInput:
-      return context.t.strings.legacy.msg_focus_input_area;
     case DesktopShortcutAction.toggleSidebar:
       return context.t.strings.legacy.msg_toggle_sidebar;
     case DesktopShortcutAction.refresh:
       return context.t.strings.legacy.msg_refresh;
     case DesktopShortcutAction.backHome:
       return context.t.strings.legacy.msg_back_home;
+    case DesktopShortcutAction.back:
+      return context.t.strings.legacy.msg_back;
     case DesktopShortcutAction.openSettings:
       return context.t.strings.legacy.msg_open_settings;
     case DesktopShortcutAction.enableAppLock:
@@ -56,10 +56,45 @@ String _desktopShortcutActionLabel(
   }
 }
 
-class DesktopShortcutsSettingsScreen extends ConsumerWidget {
+class DesktopShortcutsSettingsScreen extends ConsumerStatefulWidget {
   const DesktopShortcutsSettingsScreen({super.key, this.showBackButton = true});
 
   final bool showBackButton;
+
+  @override
+  ConsumerState<DesktopShortcutsSettingsScreen> createState() =>
+      _DesktopShortcutsSettingsScreenState();
+}
+
+class _DesktopShortcutsSettingsScreenState
+    extends ConsumerState<DesktopShortcutsSettingsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<DesktopShortcutAction> _filterActions(
+    BuildContext context,
+    List<DesktopShortcutAction> actions,
+    Map<DesktopShortcutAction, DesktopShortcutBinding> bindings,
+  ) {
+    final query = _query.trim().toLowerCase();
+    if (query.isEmpty) return actions;
+    return [
+      for (final action in actions)
+        if (_desktopShortcutActionLabel(context, action)
+                .toLowerCase()
+                .contains(query) ||
+            desktopShortcutBindingLabel(
+              bindings[action] ?? desktopShortcutDefaultBindings[action]!,
+            ).toLowerCase().contains(query))
+          action,
+    ];
+  }
 
   Future<void> _editShortcut(
     BuildContext context,
@@ -99,13 +134,11 @@ class DesktopShortcutsSettingsScreen extends ConsumerWidget {
 
   Widget _buildSection({
     required BuildContext context,
-    required WidgetRef ref,
     required List<DesktopShortcutAction> actions,
+    required Map<DesktopShortcutAction, DesktopShortcutBinding> bindings,
     required String header,
   }) {
-    final bindings = ref.watch(
-      devicePreferencesProvider.select((p) => p.desktopShortcutBindings),
-    );
+    if (actions.isEmpty) return const SizedBox.shrink();
     return SettingsSection(
       header: Text(header),
       children: [
@@ -127,10 +160,29 @@ class DesktopShortcutsSettingsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final isSupported = isKeyboardShortcutEnabled();
+    final bindings = ref.watch(
+      devicePreferencesProvider.select((p) => p.desktopShortcutBindings),
+    );
+    final resolved = normalizeDesktopShortcutBindings(bindings);
+    final globalActions = _filterActions(
+      context,
+      desktopShortcutGlobalActionsForPlatform(),
+      resolved,
+    );
+    final editorActions = _filterActions(
+      context,
+      desktopShortcutEditorActions,
+      resolved,
+    );
+    final hasNoMatches =
+        _query.trim().isNotEmpty &&
+        globalActions.isEmpty &&
+        editorActions.isEmpty;
+    final tokens = settingsPageTokens(context);
     return SettingsPage(
-      showBackButton: showBackButton,
+      showBackButton: widget.showBackButton,
       title: Text(context.t.strings.legacy.msg_shortcut_settings),
       contentKey: const ValueKey<String>('desktopShortcuts.boundedContent'),
       actions: [
@@ -163,19 +215,49 @@ class DesktopShortcutsSettingsScreen extends ConsumerWidget {
             ],
           )
         else ...[
-          _buildSection(
-            context: context,
-            ref: ref,
-            actions: desktopShortcutGlobalActionsForPlatform(),
-            header: context.t.strings.legacy.msg_global,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                hintText: context.t.strings.legacy.msg_search,
+                hintStyle: TextStyle(color: tokens.textMuted),
+                prefixIcon: Icon(Icons.search, color: tokens.textMuted),
+                filled: true,
+                fillColor: tokens.rowBackground,
+                isDense: true,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
           ),
-          const SizedBox(height: 12),
-          _buildSection(
-            context: context,
-            ref: ref,
-            actions: desktopShortcutEditorActions,
-            header: context.t.strings.legacy.msg_editor,
-          ),
+          if (hasNoMatches)
+            SettingsSection(
+              children: [
+                SettingsInfoRow(
+                  description: context.t.strings.legacy.msg_no_results_found,
+                ),
+              ],
+            )
+          else ...[
+            _buildSection(
+              context: context,
+              actions: globalActions,
+              bindings: resolved,
+              header: context.t.strings.legacy.msg_global,
+            ),
+            if (globalActions.isNotEmpty && editorActions.isNotEmpty)
+              const SizedBox(height: 12),
+            _buildSection(
+              context: context,
+              actions: editorActions,
+              bindings: resolved,
+              header: context.t.strings.legacy.msg_editor,
+            ),
+          ],
           const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),

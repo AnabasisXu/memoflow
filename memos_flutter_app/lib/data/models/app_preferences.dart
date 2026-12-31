@@ -64,8 +64,7 @@ enum LaunchAction {
   none('legacy.launch_action.none'),
   sync('legacy.launch_action.sync'),
   quickInput('legacy.launch_action.quick_input'),
-  explore('legacy.msg_explore'),
-  dailyReview('legacy.launch_action.daily_review');
+  explore('legacy.msg_explore');
 
   const LaunchAction(this.labelKey);
   final String labelKey;
@@ -77,9 +76,6 @@ enum LaunchAction {
 
 enum HomeQuickAction {
   none,
-  monthlyStats,
-  collections,
-  dailyReview,
   explore,
   notifications,
   resources,
@@ -124,9 +120,9 @@ class AppPreferences {
     showDrawerDraftBox: true,
     showDrawerResources: true,
     showDrawerArchive: true,
-    homeQuickActionPrimary: HomeQuickAction.monthlyStats,
-    homeQuickActionSecondary: HomeQuickAction.dailyReview,
-    homeQuickActionTertiary: HomeQuickAction.collections,
+    homeQuickActionPrimary: HomeQuickAction.none,
+    homeQuickActionSecondary: HomeQuickAction.none,
+    homeQuickActionTertiary: HomeQuickAction.none,
     thirdPartyShareEnabled: false,
     windowsCloseToTray: true,
     memoToolbarPreferences: MemoToolbarPreferences.defaults,

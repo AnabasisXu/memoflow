@@ -83,10 +83,10 @@ String desktopShiftEnterShortcutLabel([TargetPlatform? platform]) {
 enum DesktopShortcutAction {
   search,
   quickRecord,
-  quickInput,
   toggleSidebar,
   refresh,
   backHome,
+  back,
   openSettings,
   enableAppLock,
   toggleFlomo,
@@ -107,10 +107,10 @@ const List<DesktopShortcutAction> desktopShortcutGlobalActions =
     <DesktopShortcutAction>[
       DesktopShortcutAction.search,
       DesktopShortcutAction.quickRecord,
-      DesktopShortcutAction.quickInput,
       DesktopShortcutAction.toggleSidebar,
       DesktopShortcutAction.refresh,
       DesktopShortcutAction.backHome,
+      DesktopShortcutAction.back,
       DesktopShortcutAction.openSettings,
       DesktopShortcutAction.enableAppLock,
       DesktopShortcutAction.toggleFlomo,
@@ -161,14 +161,14 @@ String desktopShortcutActionLabel(DesktopShortcutAction action) {
       return 'Search';
     case DesktopShortcutAction.quickRecord:
       return 'Quick input';
-    case DesktopShortcutAction.quickInput:
-      return 'Focus input area';
     case DesktopShortcutAction.toggleSidebar:
       return 'Toggle sidebar';
     case DesktopShortcutAction.refresh:
       return 'Refresh';
     case DesktopShortcutAction.backHome:
       return 'Back home';
+    case DesktopShortcutAction.back:
+      return 'Back';
     case DesktopShortcutAction.openSettings:
       return 'Open settings';
     case DesktopShortcutAction.enableAppLock:
@@ -283,12 +283,6 @@ desktopShortcutDefaultBindings =
         DesktopShortcutAction.quickRecord: DesktopShortcutBinding(
           keyId: LogicalKeyboardKey.keyN.keyId,
           primary: true,
-          shift: true,
-          alt: false,
-        ),
-        DesktopShortcutAction.quickInput: DesktopShortcutBinding(
-          keyId: LogicalKeyboardKey.slash.keyId,
-          primary: true,
           shift: false,
           alt: false,
         ),
@@ -308,6 +302,12 @@ desktopShortcutDefaultBindings =
           keyId: LogicalKeyboardKey.keyF.keyId,
           primary: true,
           shift: true,
+          alt: false,
+        ),
+        DesktopShortcutAction.back: DesktopShortcutBinding(
+          keyId: LogicalKeyboardKey.escape.keyId,
+          primary: false,
+          shift: false,
           alt: false,
         ),
         DesktopShortcutAction.openSettings: DesktopShortcutBinding(
@@ -406,6 +406,13 @@ DesktopShortcutAction? desktopShortcutActionFromStorageKey(String key) {
   return null;
 }
 
+final DesktopShortcutBinding _legacyQuickRecordBinding = DesktopShortcutBinding(
+  keyId: LogicalKeyboardKey.keyN.keyId,
+  primary: true,
+  shift: true,
+  alt: false,
+);
+
 Map<DesktopShortcutAction, DesktopShortcutBinding>
 normalizeDesktopShortcutBindings(
   Map<DesktopShortcutAction, DesktopShortcutBinding>? overrides,
@@ -415,9 +422,12 @@ normalizeDesktopShortcutBindings(
   );
   if (overrides != null && overrides.isNotEmpty) {
     overrides.forEach((key, value) {
-      if (desktopShortcutDefaultBindings.containsKey(key)) {
-        resolved[key] = value;
+      if (!desktopShortcutDefaultBindings.containsKey(key)) return;
+      if (key == DesktopShortcutAction.quickRecord &&
+          value == _legacyQuickRecordBinding) {
+        return;
       }
+      resolved[key] = value;
     });
   }
   return resolved;
@@ -539,6 +549,8 @@ bool desktopShortcutActionAllowsPlainBinding(
     case DesktopShortcutAction.nextPage:
       return key == LogicalKeyboardKey.pageUp ||
           key == LogicalKeyboardKey.pageDown;
+    case DesktopShortcutAction.back:
+      return key == LogicalKeyboardKey.escape;
     default:
       return false;
   }
@@ -605,6 +617,7 @@ String _desktopShortcutKeyLabel(
   if (key == LogicalKeyboardKey.comma) return ',';
   if (key == LogicalKeyboardKey.space) return 'Space';
   if (key == LogicalKeyboardKey.f1) return 'F1';
+  if (key == LogicalKeyboardKey.escape) return 'Esc';
 
   final raw = key.keyLabel.trim();
   if (raw.isNotEmpty) {

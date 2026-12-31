@@ -155,7 +155,7 @@ Widget _buildHarness({
         home: MediaQuery(
           data: MediaQueryData(size: Size(width, 900)),
           child: DesktopDestinationShell(
-            selectedDestination: AppDrawerDestination.dailyReview,
+            selectedDestination: AppDrawerDestination.draftBox,
             onSelectDestination: (_) {},
             onSelectTag: (_) {},
             onSelectDay: onSelectDay,

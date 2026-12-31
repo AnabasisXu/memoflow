@@ -51,16 +51,6 @@ HomeQuickActionNavigationTarget resolveHomeQuickActionNavigationTarget({
 
   return switch (action) {
     HomeQuickAction.none => const HomeQuickActionNavigationTarget.none(),
-    HomeQuickAction.monthlyStats =>
-      const HomeQuickActionNavigationTarget.utility(
-        DesktopHomeUtilityView.stats,
-      ),
-    HomeQuickAction.collections => const HomeQuickActionNavigationTarget.drawer(
-      AppDrawerDestination.collections,
-    ),
-    HomeQuickAction.dailyReview => const HomeQuickActionNavigationTarget.drawer(
-      AppDrawerDestination.dailyReview,
-    ),
     HomeQuickAction.explore => const HomeQuickActionNavigationTarget.drawer(
       AppDrawerDestination.explore,
     ),

@@ -38,14 +38,6 @@ extension _StartupCoordinatorWidget on StartupCoordinator {
 
     _pendingWidgetLaunch = null;
     switch (payload.widgetType) {
-      case HomeWidgetType.dailyReview:
-        final memoUid = payload.memoUid?.trim();
-        if (memoUid == null || memoUid.isEmpty) {
-          _appNavigator.openDailyReview();
-          break;
-        }
-        unawaited(_openWidgetMemoDetail(memoUid));
-        break;
       case HomeWidgetType.quickInput:
         final autoFocus = _bootstrapAdapter
             .readDevicePreferences(_ref)
@@ -83,25 +75,4 @@ extension _StartupCoordinatorWidget on StartupCoordinator {
     return true;
   }
 
-  Future<void> _openWidgetMemoDetail(String memoUid) async {
-    final row = await _bootstrapAdapter
-        .readDatabase(_ref)
-        .getMemoByUid(memoUid);
-    if (!_isMounted()) return;
-    if (row == null) {
-      _appNavigator.openDailyReview();
-      return;
-    }
-    final memo = LocalMemo.fromDb(row);
-    _appNavigator.openAllMemos();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final context = _navigatorKey.currentContext;
-      if (context == null) return;
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => MemoDetailScreen(initialMemo: memo),
-        ),
-      );
-    });
-  }
 }

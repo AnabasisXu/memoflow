@@ -3,9 +3,7 @@ enum HomeNavigationMode { classic, bottomBar }
 enum HomeRootDestination {
   none,
   memos,
-  collections,
   explore,
-  dailyReview,
   settings,
   draftBox,
   resources,
@@ -32,7 +30,7 @@ class HomeNavigationPreferences {
     mode: HomeNavigationMode.classic,
     leftPrimary: HomeRootDestination.memos,
     leftSecondary: HomeRootDestination.explore,
-    rightPrimary: HomeRootDestination.dailyReview,
+    rightPrimary: HomeRootDestination.draftBox,
     rightSecondary: HomeRootDestination.settings,
   );
 
