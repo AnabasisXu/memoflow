@@ -9,10 +9,14 @@ class _IgnoreTlsCertificateHttpOverrides extends HttpOverrides {
   }
 }
 
+bool _tlsOverrideApplied = false;
+
 void applyTlsCertificateOverride(bool ignore) {
   if (ignore) {
     HttpOverrides.global = _IgnoreTlsCertificateHttpOverrides();
-  } else if (HttpOverrides.global is _IgnoreTlsCertificateHttpOverrides) {
+    _tlsOverrideApplied = true;
+  } else if (_tlsOverrideApplied) {
     HttpOverrides.global = null;
+    _tlsOverrideApplied = false;
   }
 }
