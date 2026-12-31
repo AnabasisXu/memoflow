@@ -555,12 +555,12 @@ void main() {
       );
 
       await tester.tap(
-        find.descendant(of: dialogFinder, matching: find.text('Collections')),
+        find.descendant(of: dialogFinder, matching: find.text('Attachments')),
       );
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('Collections'), findsWidgets);
+      expect(find.text('Attachments'), findsWidgets);
     },
   );
 
