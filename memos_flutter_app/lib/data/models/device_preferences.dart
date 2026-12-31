@@ -180,6 +180,7 @@ class DevicePreferences {
     required this.desktopHomeLayoutPreference,
     required this.homeInlineComposePanelLayout,
     required this.collectionReaderPreferences,
+    this.ignoreTlsErrors = false,
   });
 
   final AppLanguage language;
@@ -214,6 +215,7 @@ class DevicePreferences {
   final DesktopHomeLayoutPreference desktopHomeLayoutPreference;
   final HomeInlineComposePanelLayoutPreference? homeInlineComposePanelLayout;
   final CollectionReaderPreferences collectionReaderPreferences;
+  final bool ignoreTlsErrors;
 
   CollectionReaderMode get collectionReaderMode =>
       collectionReaderPreferences.mode;
@@ -254,6 +256,7 @@ class DevicePreferences {
     'homeInlineComposePanelLayout': homeInlineComposePanelLayout?.toJson(),
     'collectionReaderPreferences': collectionReaderPreferences.toJson(),
     'collectionReaderMode': collectionReaderPreferences.mode.name,
+    'ignoreTlsErrors': ignoreTlsErrors,
   };
 
   factory DevicePreferences.fromJson(Map<String, dynamic> json) {
@@ -319,6 +322,7 @@ class DevicePreferences {
         }
         return DevicePreferences.defaults.collectionReaderPreferences;
       }(),
+      ignoreTlsErrors: json['ignoreTlsErrors'] == true,
     );
   }
 
@@ -424,6 +428,7 @@ class DevicePreferences {
     Object? homeInlineComposePanelLayout = _unset,
     CollectionReaderPreferences? collectionReaderPreferences,
     CollectionReaderMode? collectionReaderMode,
+    bool? ignoreTlsErrors,
   }) {
     return DevicePreferences(
       language: language ?? this.language,
@@ -482,6 +487,7 @@ class DevicePreferences {
               : this.collectionReaderPreferences.copyWith(
                   mode: collectionReaderMode,
                 )),
+      ignoreTlsErrors: ignoreTlsErrors ?? this.ignoreTlsErrors,
     );
   }
 

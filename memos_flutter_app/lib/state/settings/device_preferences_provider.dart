@@ -7,6 +7,7 @@ import '../../application/sync/sync_request.dart';
 import '../../core/desktop/shortcuts.dart';
 import '../../core/storage_read.dart';
 import '../../core/theme_colors.dart';
+import '../../core/tls_certificate_override.dart';
 import '../../data/logs/log_manager.dart';
 import '../../data/models/app_preferences.dart';
 import '../../data/models/collection_reader.dart';
@@ -101,6 +102,7 @@ class DevicePreferencesController extends StateNotifier<DevicePreferences> {
       _ref.read(devicePreferencesStorageErrorProvider.notifier).state = null;
       state = result.data ?? DevicePreferences.defaults;
       _queuedState = state;
+      applyTlsCertificateOverride(state.ignoreTlsErrors);
     } catch (error, stackTrace) {
       LogManager.instance.error(
         'Failed to load device preferences.',
@@ -214,6 +216,10 @@ class DevicePreferencesController extends StateNotifier<DevicePreferences> {
       _setAndPersist(_queuedState.copyWith(hapticsEnabled: value));
   void setNetworkLoggingEnabled(bool value) =>
       _setAndPersist(_queuedState.copyWith(networkLoggingEnabled: value));
+  void setIgnoreTlsErrors(bool value) {
+    applyTlsCertificateOverride(value);
+    _setAndPersist(_queuedState.copyWith(ignoreTlsErrors: value));
+  }
   void setThemeMode(AppThemeMode value) =>
       _setAndPersist(_queuedState.copyWith(themeMode: value));
   void setThemeColor(AppThemeColor value) =>

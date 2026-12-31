@@ -1221,6 +1221,38 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
+  Widget _buildIgnoreTlsErrorsToggle({
+    required bool enabled,
+    required bool value,
+    required Color textMuted,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return InkWell(
+      onTap: enabled ? () => onChanged(!value) : null,
+      borderRadius: BorderRadius.circular(12),
+      child: Row(
+        children: [
+          Checkbox(
+            value: value,
+            visualDensity: VisualDensity.compact,
+            onChanged: enabled ? (v) => onChanged(v ?? false) : null,
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              context.t.strings.legacy.msg_ignore_tls_errors,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: textMuted,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildLoginModeToggle({
     required bool enabled,
     required bool isDark,
@@ -1378,6 +1410,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final sessionAsync = ref.watch(appSessionProvider);
+    final ignoreTlsErrors = ref.watch(devicePreferencesProvider).ignoreTlsErrors;
     final isBusy = sessionAsync.isLoading || _probing;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isDark
@@ -1491,6 +1524,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         }
                         return null;
                       },
+                    ),
+                    const SizedBox(height: 8),
+                    _buildIgnoreTlsErrorsToggle(
+                      enabled: !isBusy,
+                      value: ignoreTlsErrors,
+                      textMuted: textMuted,
+                      onChanged: (value) => ref
+                          .read(devicePreferencesProvider.notifier)
+                          .setIgnoreTlsErrors(value),
                     ),
                     const SizedBox(height: 14),
                     if (_loginMode == _LoginMode.password) ...[
