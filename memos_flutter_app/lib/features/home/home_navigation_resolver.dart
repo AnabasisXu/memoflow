@@ -12,6 +12,7 @@ const List<HomeRootDestination> kHomeRootDestinationPickerOrder = [
 
 const List<HomeRootDestination> _kHomeRootDestinationFallbackOrder = [
   HomeRootDestination.memos,
+  HomeRootDestination.explore,
   HomeRootDestination.settings,
   HomeRootDestination.draftBox,
   HomeRootDestination.resources,

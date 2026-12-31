@@ -156,9 +156,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SettingsHomeProfileEntry), findsOneWidget);
-    expect(find.byType(SettingsHomeShortcutTile), findsNWidgets(3));
+    expect(find.byType(SettingsHomeShortcutTile), findsNWidgets(2));
     expect(find.byType(SettingsNavigationRow), findsWidgets);
-    expect(find.text('Stats'), findsOneWidget);
     expect(find.text('Widgets'), findsOneWidget);
     expect(find.text('API & Plugins'), findsOneWidget);
     expect(find.text('Preferences'), findsOneWidget);
@@ -198,7 +197,7 @@ void main() {
     expect(home.navigationRowMinHeight, 48);
     expect(home.profilePadding, const EdgeInsets.all(16));
     expect(find.byType(SettingsHomeProfileEntry), findsOneWidget);
-    expect(find.byType(SettingsHomeShortcutTile), findsNWidgets(3));
+    expect(find.byType(SettingsHomeShortcutTile), findsNWidgets(2));
     expect(find.byType(SettingsHomeSection), findsAtLeastNWidgets(5));
     expect(
       tester.getSize(find.byType(SettingsHomeShortcutTile).first).height,
@@ -543,11 +542,11 @@ void main() {
       );
       expect(
         find.descendant(of: dialogFinder, matching: find.text('Collections')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         find.descendant(of: dialogFinder, matching: find.text('Random Review')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         find.descendant(of: dialogFinder, matching: find.text('Attachments')),
@@ -602,7 +601,7 @@ void main() {
     );
     expect(
       find.descendant(of: dialogFinder, matching: find.text('Collections')),
-      findsOneWidget,
+      findsNothing,
     );
     expect(
       find.byWidgetPredicate(

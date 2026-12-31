@@ -97,14 +97,14 @@ void main() {
 
     expect(find.byIcon(Icons.notes_rounded), findsOneWidget);
     expect(find.byIcon(Icons.public), findsOneWidget);
-    expect(find.byIcon(Icons.explore), findsOneWidget);
+    expect(find.byIcon(Icons.inventory_2_outlined), findsOneWidget);
     expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
     expect(find.byType(MemoFlowFab), findsOneWidget);
 
     final memosX = tester.getCenter(find.text('Memos')).dx;
     final exploreX = tester.getCenter(find.text('Explore')).dx;
     final createX = tester.getCenter(find.byType(MemoFlowFab)).dx;
-    final reviewX = tester.getCenter(find.text('Random Review')).dx;
+    final reviewX = tester.getCenter(find.text('Draft Box')).dx;
     final settingsX = tester.getCenter(find.text('Settings')).dx;
 
     expect(memosX, lessThan(exploreX));
@@ -188,7 +188,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byIcon(Icons.notes_rounded), findsOneWidget);
-    expect(find.text('Random Review'), findsOneWidget);
+    expect(find.text('Draft Box'), findsOneWidget);
     expect(find.byType(MemoFlowFab), findsOneWidget);
   });
 

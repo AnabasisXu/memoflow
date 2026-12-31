@@ -94,10 +94,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SettingsPage), findsOneWidget);
-      expect(find.byType(SettingsSection), findsNWidgets(3));
-      expect(find.byType(SettingsAction), findsNWidgets(3));
+      expect(find.byType(SettingsSection), findsNWidgets(2));
+      expect(find.byType(SettingsAction), findsNWidgets(2));
       expect(find.text('Widgets'), findsOneWidget);
-      expect(find.text('Random Review'), findsWidgets);
+      expect(find.text('Random Review'), findsNothing);
       expect(find.text('Quick Input'), findsOneWidget);
       expect(find.text('Activity Heatmap'), findsOneWidget);
       expect(find.text('MemoFlow | v1.2.3'), findsOneWidget);

@@ -4529,9 +4529,16 @@ class _MemosListScreenState extends ConsumerState<MemosListScreen>
               if (prefs.hapticsEnabled) {
                 HapticFeedback.selectionClick();
               }
-              unawaited(
-                _memoActionDelegate.handleMemoAction(memo, MemoCardAction.edit),
-              );
+              if (defaultTargetPlatform == TargetPlatform.android) {
+                unawaited(
+                  _memoActionDelegate.handleMemoAction(
+                    memo,
+                    MemoCardAction.edit,
+                  ),
+                );
+                return;
+              }
+              _openMemoDetailRoute(memo, heroTag: heroTag);
             },
             onTapDown: enableDesktopPreviewInteraction
                 ? (_) {
