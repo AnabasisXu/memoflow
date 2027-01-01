@@ -93,7 +93,8 @@ jobs:
           test -n "$apk"
           mkdir -p dist
           short_sha="${GITHUB_SHA::7}"
-          out="dist/memoflow-${short_sha}-arm64.apk"
+          build_time="$(date -u +%Y%m%dT%H%M%SZ)"
+          out="dist/memoflow-${build_time}-${short_sha}-arm64.apk"
           cp "$apk" "$out"
           unzip -l "$out" | grep -E 'lib/[^/]+/libflutter.so' || true
           if unzip -l "$out" | grep -E 'lib/(armeabi-v7a|x86|x86_64)/'; then
