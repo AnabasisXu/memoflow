@@ -15,7 +15,11 @@ const String kMemosLiveRefreshContentType = 'text/event-stream';
 
 bool supportsMemosLiveRefresh(MemoApiVersion version) {
   return switch (version) {
-    MemoApiVersion.v027 || MemoApiVersion.v028 || MemoApiVersion.v029 => true,
+    MemoApiVersion.v027 ||
+    MemoApiVersion.v028 ||
+    MemoApiVersion.v029 ||
+    MemoApiVersion.v030 ||
+    MemoApiVersion.v031 => true,
     MemoApiVersion.v021 ||
     MemoApiVersion.v022 ||
     MemoApiVersion.v023 ||

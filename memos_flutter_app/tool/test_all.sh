@@ -71,6 +71,10 @@ if [ "$run_tests" -eq 1 ]; then
       test/features/memos/memos_list_screen_test.dart
       test/features/memos/memos_list_desktop_shortcut_delegate_test.dart
       test/features/home/home_quick_action_navigation_test.dart
+      test/data/api/versioned_api_routes_integration_test.dart
+      test/data/api/create_memo_route_compatibility_test.dart
+      test/data/api/update_memo_route_compatibility_test.dart
+      test/data/api/attachment_upload_size_limit_test.dart
     )
   else
     echo "-- [test] flutter test --no-pub"

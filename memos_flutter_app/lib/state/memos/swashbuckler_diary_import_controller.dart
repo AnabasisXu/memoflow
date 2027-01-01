@@ -896,7 +896,9 @@ class _SwashbucklerDiaryImportEngine {
       MemoApiVersion.v026 ||
       MemoApiVersion.v027 ||
       MemoApiVersion.v028 ||
-      MemoApiVersion.v029 => true,
+      MemoApiVersion.v029 ||
+      MemoApiVersion.v030 ||
+      MemoApiVersion.v031 => true,
       _ => false,
     };
   }

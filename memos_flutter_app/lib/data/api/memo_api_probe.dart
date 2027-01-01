@@ -446,7 +446,9 @@ class MemoApiProbeService {
           MemoApiVersion.v026 ||
           MemoApiVersion.v027 ||
           MemoApiVersion.v028 ||
-          MemoApiVersion.v029 => 'api/v1/auth/me',
+          MemoApiVersion.v029 ||
+          MemoApiVersion.v030 ||
+          MemoApiVersion.v031 => 'api/v1/auth/me',
         };
       case 'list_memos_normal':
       case 'list_memos_archived':
@@ -468,7 +470,9 @@ class MemoApiProbeService {
           MemoApiVersion.v026 ||
           MemoApiVersion.v027 ||
           MemoApiVersion.v028 ||
-          MemoApiVersion.v029 => 'api/v1/attachments',
+          MemoApiVersion.v029 ||
+          MemoApiVersion.v030 ||
+          MemoApiVersion.v031 => 'api/v1/attachments',
         };
       case 'attachment_bind':
       case 'attachment_list':
@@ -481,7 +485,9 @@ class MemoApiProbeService {
           MemoApiVersion.v026 ||
           MemoApiVersion.v027 ||
           MemoApiVersion.v028 ||
-          MemoApiVersion.v029 => 'api/v1/memos/{uid}/attachments',
+          MemoApiVersion.v029 ||
+          MemoApiVersion.v030 ||
+          MemoApiVersion.v031 => 'api/v1/memos/{uid}/attachments',
         };
       case 'attachment_get':
       case 'attachment_delete':
@@ -494,7 +500,9 @@ class MemoApiProbeService {
           MemoApiVersion.v026 ||
           MemoApiVersion.v027 ||
           MemoApiVersion.v028 ||
-          MemoApiVersion.v029 => 'api/v1/attachments/{uid}',
+          MemoApiVersion.v029 ||
+          MemoApiVersion.v030 ||
+          MemoApiVersion.v031 => 'api/v1/attachments/{uid}',
         };
       case 'explore':
         return version == MemoApiVersion.v021
@@ -511,7 +519,9 @@ class MemoApiProbeService {
       MemoApiVersion.v026 ||
       MemoApiVersion.v027 ||
       MemoApiVersion.v028 ||
-      MemoApiVersion.v029 => true,
+      MemoApiVersion.v029 ||
+      MemoApiVersion.v030 ||
+      MemoApiVersion.v031 => true,
       MemoApiVersion.v021 ||
       MemoApiVersion.v022 ||
       MemoApiVersion.v023 ||

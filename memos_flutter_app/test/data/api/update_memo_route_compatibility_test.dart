@@ -215,6 +215,8 @@ void main() {
     for (final version in <MemoApiVersion>[
       MemoApiVersion.v028,
       MemoApiVersion.v029,
+      MemoApiVersion.v030,
+      MemoApiVersion.v031,
     ]) {
       test(
         'version ${version.versionString} sends create_time without display_time',

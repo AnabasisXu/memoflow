@@ -37,11 +37,23 @@ void main() {
       expect(MemoApiVersion.v029.label, 'v0.29.0');
     });
 
-    test('includes 0.29.0 in probe order as the newest version', () {
-      expect(kMemoApiVersionsProbeOrder.last, MemoApiVersion.v029);
+    test('parses and normalizes 0.30 and 0.31 versions', () {
+      expect(parseMemoApiVersion('0.30'), MemoApiVersion.v030);
+      expect(parseMemoApiVersion('0.30.0'), MemoApiVersion.v030);
+      expect(parseMemoApiVersion('0.30.7'), MemoApiVersion.v030);
+      expect(normalizeMemoApiVersion(' 0.30 '), '0.30.0');
+      expect(MemoApiVersion.v030.label, 'v0.30.0');
+      expect(parseMemoApiVersion('0.31'), MemoApiVersion.v031);
+      expect(parseMemoApiVersion('0.31.0'), MemoApiVersion.v031);
+      expect(normalizeMemoApiVersion(' 0.31 '), '0.31.0');
+      expect(MemoApiVersion.v031.label, 'v0.31.0');
+    });
+
+    test('includes 0.31.0 in probe order as the newest version', () {
+      expect(kMemoApiVersionsProbeOrder.last, MemoApiVersion.v031);
       expect(
         kMemoApiVersionsProbeOrder.map((version) => version.versionString),
-        containsAll(<String>['0.28.0', '0.29.0']),
+        containsAll(<String>['0.29.0', '0.30.0', '0.31.0']),
       );
     });
   });
@@ -187,6 +199,8 @@ void main() {
             case MemoApiVersion.v027:
             case MemoApiVersion.v028:
             case MemoApiVersion.v029:
+            case MemoApiVersion.v030:
+            case MemoApiVersion.v031:
               expect(capturedListRequest.queryParameters['state'], 'NORMAL');
               expect(
                 capturedListRequest.queryParameters.containsKey('view'),
@@ -245,6 +259,8 @@ void main() {
     for (final version in <MemoApiVersion>[
       MemoApiVersion.v028,
       MemoApiVersion.v029,
+      MemoApiVersion.v030,
+      MemoApiVersion.v031,
     ]) {
       test(
         'version ${version.versionString} remaps display_time list ordering',
@@ -360,7 +376,9 @@ _ExpectedRoutes _expectedRoutes(MemoApiVersion version) {
       listMemosPath: '/api/v1/memos',
       usesLegacyMemoListRoute: false,
     ),
-    MemoApiVersion.v029 => const _ExpectedRoutes(
+    MemoApiVersion.v029 ||
+    MemoApiVersion.v030 ||
+    MemoApiVersion.v031 => const _ExpectedRoutes(
       currentUserMethod: 'GET',
       currentUserPath: '/api/v1/auth/me',
       listMemosPath: '/api/v1/memos',

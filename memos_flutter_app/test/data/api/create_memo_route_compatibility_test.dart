@@ -73,7 +73,9 @@ void main() {
                 version == MemoApiVersion.v026 ||
                 version == MemoApiVersion.v027 ||
                 version == MemoApiVersion.v028 ||
-                version == MemoApiVersion.v029) {
+                version == MemoApiVersion.v029 ||
+                version == MemoApiVersion.v030 ||
+                version == MemoApiVersion.v031) {
               expect(jsonBody['attachments'], [
                 {'name': 'resources/201'},
               ]);
@@ -82,7 +84,9 @@ void main() {
                 expect(jsonBody['createTime'], isNotNull);
                 expect(jsonBody['displayTime'], isNotNull);
               } else if (version == MemoApiVersion.v028 ||
-                  version == MemoApiVersion.v029) {
+                  version == MemoApiVersion.v029 ||
+                  version == MemoApiVersion.v030 ||
+                  version == MemoApiVersion.v031) {
                 expect(jsonBody['createTime'], isNotNull);
                 expect(jsonBody.containsKey('displayTime'), isFalse);
               } else {
@@ -94,13 +98,17 @@ void main() {
             if (version == MemoApiVersion.v026 ||
                 version == MemoApiVersion.v027 ||
                 version == MemoApiVersion.v028 ||
-                version == MemoApiVersion.v029) {
+                version == MemoApiVersion.v029 ||
+                version == MemoApiVersion.v030 ||
+                version == MemoApiVersion.v031) {
               expect(jsonBody['relations'], isA<List<dynamic>>());
               if (version == MemoApiVersion.v027) {
                 expect(jsonBody['createTime'], isNotNull);
                 expect(jsonBody['displayTime'], isNotNull);
               } else if (version == MemoApiVersion.v028 ||
-                  version == MemoApiVersion.v029) {
+                  version == MemoApiVersion.v029 ||
+                  version == MemoApiVersion.v030 ||
+                  version == MemoApiVersion.v031) {
                 expect(jsonBody['createTime'], isNotNull);
                 expect(jsonBody.containsKey('displayTime'), isFalse);
               } else {
@@ -221,7 +229,9 @@ class _FakeCreateMemoServer {
             version == MemoApiVersion.v026 ||
             version == MemoApiVersion.v027 ||
             version == MemoApiVersion.v028 ||
-            version == MemoApiVersion.v029)
+            version == MemoApiVersion.v029 ||
+            version == MemoApiVersion.v030 ||
+            version == MemoApiVersion.v031)
           'attachments': body['attachments'] ?? const <Object>[],
       });
       return;

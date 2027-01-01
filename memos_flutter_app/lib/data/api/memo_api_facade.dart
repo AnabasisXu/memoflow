@@ -81,7 +81,9 @@ class MemoApiFacade {
         breadcrumbStore: breadcrumbStore,
         logManager: logManager,
       ),
-      MemoApiVersion.v029 => MemoApi029.unauthenticated(
+      MemoApiVersion.v029 ||
+      MemoApiVersion.v030 ||
+      MemoApiVersion.v031 => MemoApi029.unauthenticated(
         baseUrl,
         logStore: logStore,
         logBuffer: logBuffer,
@@ -165,7 +167,9 @@ class MemoApiFacade {
         breadcrumbStore: breadcrumbStore,
         logManager: logManager,
       ),
-      MemoApiVersion.v029 => MemoApi029.authenticated(
+      MemoApiVersion.v029 ||
+      MemoApiVersion.v030 ||
+      MemoApiVersion.v031 => MemoApi029.authenticated(
         baseUrl: baseUrl,
         personalAccessToken: personalAccessToken,
         logStore: logStore,
@@ -250,7 +254,9 @@ class MemoApiFacade {
         breadcrumbStore: breadcrumbStore,
         logManager: logManager,
       ),
-      MemoApiVersion.v029 => MemoApi029.sessionAuthenticated(
+      MemoApiVersion.v029 ||
+      MemoApiVersion.v030 ||
+      MemoApiVersion.v031 => MemoApi029.sessionAuthenticated(
         baseUrl: baseUrl,
         sessionCookie: sessionCookie,
         logStore: logStore,
@@ -308,7 +314,9 @@ class MemoApiFacade {
         username: username,
         password: password,
       ),
-      MemoApiVersion.v029 => MemoApi029.passwordSignIn(
+      MemoApiVersion.v029 ||
+      MemoApiVersion.v030 ||
+      MemoApiVersion.v031 => MemoApi029.passwordSignIn(
         baseUrl: baseUrl,
         username: username,
         password: password,

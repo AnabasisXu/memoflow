@@ -34,6 +34,8 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   static const List<String> _serverVersionOptions = <String>[
+    '0.31.0',
+    '0.30.0',
     '0.29.0',
     '0.28.0',
     '0.27.0',
